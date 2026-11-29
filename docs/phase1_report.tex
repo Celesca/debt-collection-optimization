@@ -145,6 +145,16 @@
 
 \setcounter{tocdepth}{2}
 \begingroup
+\small
+\setlength{\parskip}{0.4pt}
+\tableofcontents
+\endgroup
+\vspace{0.5em}
+{\color{docaccent!40}\hrule height 0.5pt}
+\vspace{0.5em}
+
+\setcounter{tocdepth}{2}
+\begingroup
 \sffamily\small
 \setlength{\parskip}{0pt}
 \vspace{-0.4em}
@@ -311,7 +321,7 @@ On $N=30$ Main (\texttt{accounts\_N30.csv}), $30 \times 6 = 180$ naive pairs los
 \end{table}
 
 \section{Input Dataset and Recovery Model}
-Empirical data come from the Kaggle LendingClub loan corpus ($2,260,668$ loans, $145$ columns). Filtering \texttt{Charged Off} and \texttt{Default} loans yields $262,447$ records; excluding exposures with $\text{EAD} = \texttt{funded\_amnt} - \texttt{total\_rec\_prncp} < \$500$ leaves \textbf{$260,640$ accounts} (mean observed recovery rate $10.61\%$, average collection expense $16.6\%$ of gross recovery).
+Empirical data come from the Kaggle LendingClub loan corpus ($2,260,668$ loans, $145$ columns). Filtering \texttt{Charged Off} and \texttt{Default} loans yields $262,447$ records; excluding loans with exposure at default ($\text{EAD} = \texttt{funded\_amnt} - \texttt{total\_rec\_prncp}$, the principal still unpaid) below $\$500$ leaves \textbf{$260,640$ accounts} (mean observed recovery rate $10.61\%$, average collection expense $16.6\%$ of gross recovery).
 
 Because issue credit grades (A to G) show nearly flat recovery rates ($10.35\%$ for Grade A to $11.23\%$ for Grade F, test AUC $= 0.5299$), base propensity $\rho_i$ is predicted via a two-part hurdle model trained on 24 non-leaking loan/borrower features (75/25 split, \texttt{HistGradientBoostingClassifier} + \texttt{HistGradientBoostingRegressor}, 300 trees, lr $0.08$):
 \begin{equation}
@@ -416,7 +426,7 @@ Table~\ref{tab:master} reports exact objectives, bounds, greedy baselines, stoch
 
 \begin{figure}[!ht]
 \centering
-\includegraphics[width=0.80\textwidth]{fig_p1_scaling_time.png}
+\includegraphics[width=0.72\textwidth]{fig_p1_scaling_time.png}
 \caption{Wall-clock CPU runtime across portfolio scale ($N=30, 100, 300$, proportional capacity regime).}
 \label{fig:time}
 \end{figure}
@@ -431,7 +441,7 @@ Table~\ref{tab:master} reports exact objectives, bounds, greedy baselines, stoch
 
 \begin{figure}[!ht]
 \centering
-\includegraphics[width=0.95\textwidth]{fig_p1_convergence_ablation.png}
+\includegraphics[width=0.86\textwidth]{fig_p1_convergence_ablation.png}
 \caption{Search convergence on $N=30$ showing SA retainer-barrier trapping at $T_0=2\times 10^4$ (left) and $N=300$ scaling behavior (right).}
 \label{fig:conv}
 \end{figure}
@@ -460,7 +470,7 @@ On the primary $N=30$ portfolio (\texttt{N30\_main}, $\text{THB~}9.04\text{M}$ t
 
 \begin{figure}[!ht]
 \centering
-\includegraphics[width=0.90\textwidth]{fig_p1_strategy_mix_scales.png}
+\includegraphics[width=0.75\textwidth]{fig_p1_strategy_mix_scales.png}
 \caption{Optimal allocation share by channel across cohorts and capacity regimes.}
 \label{fig:mix}
 \end{figure}
