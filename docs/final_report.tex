@@ -1,0 +1,728 @@
+\documentclass[10pt,a4paper]{article}
+
+% --- Page Geometry ---
+\usepackage[
+    a4paper,
+    margin=0.72in,
+    top=0.70in,
+    bottom=0.70in,
+    headheight=13pt,
+    headsep=11pt
+]{geometry}
+
+% --- Typography & Fonts: Century Schoolbook + Inconsolata + ClearSans ---
+\usepackage{fouriernc}
+\usepackage[T1]{fontenc}
+\usepackage[scaled=0.95]{inconsolata}
+\usepackage{ClearSans}
+\usepackage{microtype}
+
+% --- Spacing ---
+\usepackage{setspace}
+\setstretch{1.06}
+\usepackage{parskip}
+\setlength{\parskip}{2.5pt plus 0.8pt minus 0.5pt}
+\setlength{\parindent}{0pt}
+
+% --- Math ---
+\usepackage{amssymb}
+\usepackage{amsmath, amsthm, mathtools}
+\usepackage{bm}
+\setlength{\jot}{2pt}
+
+\DeclareSymbolFont{cmssymbols}{OMS}{cmsy}{m}{n}
+\DeclareMathSymbol{\forall}{\mathord}{cmssymbols}{"38}
+\DeclareMathSymbol{\exists}{\mathord}{cmssymbols}{"39}
+\DeclareSymbolFont{cmexsymbols}{OMX}{cmex}{m}{n}
+\let\sum\relax
+\DeclareMathSymbol{\sum}{\mathop}{cmexsymbols}{"50}
+
+% --- Tables & Graphics ---
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{graphicx}
+\graphicspath{{./}{figures/}}
+\usepackage{xcolor}
+\usepackage[skins,breakable]{tcolorbox}
+\renewcommand{\arraystretch}{1.12}
+
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc, shapes.geometric, fit, backgrounds}
+
+% --- Palette ---
+\colorlet{docaccent}{blue!60!black}
+\definecolor{strings}{HTML}{00999A}
+\definecolor{comments}{HTML}{990000}
+\definecolor{boxbg}{HTML}{F8FAFC}
+
+\newtcolorbox{promptbox}[1][]{
+    enhanced,
+    boxrule=0pt,
+    frame hidden,
+    borderline west={2.5pt}{0pt}{docaccent},
+    colback=docaccent!4!white,
+    arc=1.5mm,
+    left=10pt, right=10pt, top=4.5pt, bottom=4.5pt,
+    before skip=4pt, after skip=5pt,
+    fontupper=\small\sffamily,
+    #1
+}
+
+% --- Captions ---
+\usepackage{caption}
+\DeclareCaptionLabelFormat{customtable}{TABLE #2}
+\DeclareCaptionLabelFormat{customfig}{FIGURE #2}
+\captionsetup[table]{labelformat=customtable, labelsep=colon, position=above, skip=3pt, font=small, labelfont={bf,sf}, singlelinecheck=false, justification=raggedright}
+\captionsetup[figure]{labelformat=customfig, labelsep=colon, position=below, skip=4pt, font=small, labelfont={bf,sf}, singlelinecheck=false, justification=raggedright}
+
+\usepackage{enumitem}
+\setlist{itemsep=1.5pt, topsep=2pt, parsep=0.5pt, partopsep=0.5pt}
+\setlist[enumerate]{leftmargin=*}
+\setlist[itemize]{leftmargin=*}
+
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{pifont}
+\usepackage{multicol}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=docaccent, urlcolor=docaccent, citecolor=docaccent}
+\def\UrlBreaks{\do\/\do-\do.\do_\do?\do=}
+\newcommand{\passmark}{\textcolor{green!50!black}{\textbf{\ding{51}}}}
+\newcommand{\bestval}[1]{\textcolor{red!75!black}{\textbf{#1}}}
+\newcommand{\secval}[1]{\textcolor{blue!75!black}{\textbf{#1}}}
+
+% --- Metadata ---
+\newcommand{\CourseCode}{CPE 613}
+\newcommand{\CourseName}{Optimization Methods}
+\newcommand{\AssignmentNumberText}{TERM PROJECT}
+\newcommand{\AssignmentNumberVal}{FINAL REPORT}
+\newcommand{\AssignmentTitle}{Debt Collection Strategy Allocation Optimization using Mixed-Integer Linear Programming and Multi-Objective Evolutionary Algorithms}
+\newcommand{\SubTitle}{Phase I Single-Objective Formulation, Phase II Pareto Frontier, Ablations, and Scaling Benchmarks}
+\newcommand{\AssignmentDate}{9 December 2026}
+\newcommand{\StudentOneName}{Yuil Tripathee}
+\newcommand{\StudentOneID}{69070701612}
+\newcommand{\StudentTwoName}{Sawit Koseeyaumporn}
+\newcommand{\StudentTwoID}{69070701621}
+\newcommand{\InstructorNames}{Dr. Tossaphol S., Assoc. Prof. Dr. Naruemon W.}
+\newcommand{\ProblemClass}{Multidimensional Multiple-Choice Knapsack Problem with Fixed-Charge Activation (MMKP-FC), 0/1 MILP}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\bfseries\color{docaccent}{\CourseCode} \CourseName}
+\fancyhead[R]{\small\sffamily \AssignmentNumberText~\AssignmentNumberVal}
+\fancyfoot[C]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\titleformat{\section}
+  {\normalfont\large\bfseries\sffamily\color{docaccent}}{\thesection}{1em}{}
+  [{\color{docaccent}\titlerule[0.8pt]}]
+\titleformat{\subsection}
+  {\normalfont\normalsize\bfseries\sffamily\color{docaccent}}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}
+  {\normalfont\small\bfseries\sffamily\color{docaccent}}{\thesubsubsection}{1em}{}
+
+\titlespacing*{\section}{0pt}{8pt plus 1pt minus 1pt}{3pt plus 1pt minus 1pt}
+\titlespacing*{\subsection}{0pt}{5pt plus 1pt minus 1pt}{2pt plus 0.5pt minus 0.5pt}
+\titlespacing*{\subsubsection}{0pt}{4pt plus 1pt minus 1pt}{2pt plus 0.5pt minus 0.5pt}
+
+\newcommand{\makeproposalheader}{
+  \thispagestyle{plain}
+  \begingroup
+  \raggedright
+  {\normalsize\sffamily\color{gray!70!black}\textbf{\AssignmentNumberText} {\color{docaccent}\textbf{\AssignmentNumberVal}}~(\textbf{\CourseCode: \CourseName})}\\[2pt]
+  {\LARGE\sffamily\bfseries\color{docaccent}\AssignmentTitle}\\[2pt]
+  {\normalsize\sffamily\color{gray!80!black}\SubTitle}\\[5pt]
+  {\color{docaccent}\rule{\textwidth}{1.0pt}}\\[3pt]
+  {\small\sffamily
+  \textbf{Members:} \StudentOneName~(\texttt{\StudentOneID}), \StudentTwoName~(\texttt{\StudentTwoID}) \hfill \textbf{Date:} \AssignmentDate \\
+  \textbf{Instructors:} \InstructorNames \\
+  \textbf{Problem Class:} \ProblemClass \\
+  \textbf{Code and Results:} \url{https://github.com/Celesca/debt-collection-optimization}}\\[2pt]
+  {\color{docaccent}\rule{\textwidth}{0.4pt}}
+  \endgroup
+}
+
+\begin{document}
+
+\makeproposalheader
+
+\setcounter{tocdepth}{2}
+\begingroup
+\sffamily\small
+\setlength{\parskip}{0pt}
+\vspace{-0.4em}
+\tableofcontents
+\endgroup
+\vspace{0.25em}
+{\color{docaccent!40}\hrule height 0.5pt}
+\vspace{0.35em}
+
+\section{Project Description and Scope}
+
+\subsection{Problem Statement}
+
+When borrowers default on scheduled principal and interest payments, banks and credit institutions transition the accounts into a post-default recovery life cycle. The challenge in operations research lies in recovering post-default loans by assigning available recovery strategies to each borrower account.
+
+Commercial consumer lenders hold a book of bad delinquent loan accounts across operational buckets (\texttt{OC1}: 0 to 30, \texttt{OC2}: 30 to 60, \texttt{OC3}: 60 to 90, and \texttt{OC4}: 90+ days past due). Every billing cycle, the collections team must assign each delinquent account $i \in \{1,\dots,N\}$ to exactly one recovery channel $k \in \{0,\dots,5\}$.
+
+In retail banking practice~\cite{thaidebtact}, possible recovery plans span across a range of operational intensity and cost. The options are listed as follows:
+
+\begin{enumerate}[label=(\roman*)]
+    \item \textbf{No Action / Self-Cure ($k=0$):} Zero direct cost ($\lambda_0 = 0.30$).
+    \item \textbf{Digital Reminders ($k=1$):} Automated SMS / LINE OA message ($\text{THB~}25$, $\lambda_1 = 0.55$).
+    \item \textbf{In-House Call Center ($k=2$):} Staff call consuming $0.75\text{ h}$ labor ($\text{THB~}350$, baseline $\lambda_2 = 1.00$).
+    \item \textbf{Field Collector Visit ($k=3$):} Doorstep visit consuming one visit slot ($\text{THB~}1{,}800$, $\lambda_3 = 1.40$).
+    \item \textbf{External Collection Agency ($k=4$):} Third-party handover ($\text{THB~}500 + 25\%$ commission, $\lambda_4 = 1.70$).
+    \item \textbf{Legal Action ($k=5$):} External law firm litigation ($\text{THB~}8{,}000 + 2\%$ balance cost, $\lambda_5 = 2.30$), requiring a shared upfront retainer $F = \text{THB~}40{,}000$ and at least $L = 3$ filed cases.
+\end{enumerate}
+Stronger channels improve recovery probability but face four shared constraints: total collection budget ($B_{\max}$), call-center hours ($H$), field-visit slots ($V$), and a customer-conduct cap ($M$) on combined agency and legal accounts. The single-objective goal of Phase I is to assign strategies to maximize expected net recovery in Thai Baht (THB) net of operational costs, commissions, and legal retainer fees.
+
+\subsection{System Architecture and Phase I Scope}
+Figure~\ref{fig:workflow} shows the pipeline connecting \texttt{LendingClub}~\cite{lendingclub} empirical recovery modeling to exact MILP and meta-heuristic solvers\cite{taha2017}.
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[
+    node distance=1.0cm and 0.85cm,
+    every node/.style={font=\sffamily\scriptsize},
+    box/.style={rectangle, draw=docaccent, fill=boxbg, rounded corners=2pt, minimum height=0.66cm, align=center, inner sep=4.5pt, line width=0.7pt},
+    databox/.style={rectangle, draw=strings, fill=strings!8!white, rounded corners=2pt, minimum height=0.66cm, align=center, inner sep=4.5pt, line width=0.7pt},
+    optbox/.style={rectangle, draw=comments, fill=comments!8!white, rounded corners=2pt, minimum height=0.78cm, align=center, inner sep=6pt, line width=0.9pt, font=\sffamily\bfseries\scriptsize},
+    arrow/.style={-{Stealth[scale=0.9]}, line width=0.7pt, draw=docaccent!80!black}
+]
+\node[databox] (raw) {\textbf{LendingClub Raw Data}\\$2,260,668$ Loans ($145$ Cols)};
+\node[databox, right=of raw] (filter) {\textbf{Charged-Off Filter}\\$260,640$ Loans ($EAD \ge \$500$)};
+\node[databox, right=of filter] (ml) {\textbf{2-Part Hurdle Model}\\$\rho_i = P(\text{rec}>0)\cdot\mathbb{E}[r]\cdot e^{-\gamma\,\text{dpd}}$};
+\node[box, right=of ml] (thb) {\textbf{THB Portfolio Pool}\\$300$ Stratified Accounts};
+
+\node[optbox, below=1.65cm of $(filter.south)!0.5!(ml.south)$] (opt) {
+    \textbf{PHASE I SINGLE-OBJECTIVE ENGINE}\\
+    $\max Z = \sum v_{i,k}x_{i,k} - Fy \quad \text{s.t. } \text{Budget, Labor, Visits, Conduct Cap, Retainer}$
+};
+
+\node[box, below left=1.25cm and -0.35cm of opt] (exact) {
+    \textbf{Exact Methods \& Bounds}\\
+    HiGHS MILP $\mid$ Custom B\&B\\
+    LP Duals $\mid$ DP Relaxation $\mid$ Greedy
+};
+
+\node[box, below right=1.25cm and -0.35cm of opt] (meta) {
+    \textbf{Meta-Heuristics (3 Seeds)}\\
+    Genetic Algorithm (GA)\\
+    Simulated Annealing (SA) + $T_0$ Ablation
+};
+
+\node[box, below=1.25cm of opt] (channels) {
+    \textbf{Validation Benchmarks}\\
+    $N=30$ Main $\mid$ $N=30$ Unseen B $\mid$ $N=100, 300$ (Prop. \& Frozen Caps)
+};
+
+\draw[arrow] (raw) -- (filter);
+\draw[arrow] (filter) -- (ml);
+\draw[arrow] (ml) -- (thb);
+\draw[arrow] (thb.south) |- (opt.east);
+\draw[arrow] (opt.south) -- (channels.north);
+\draw[arrow] (exact.north) |- (opt.west);
+\draw[arrow] (meta.north) |- (opt.east);
+
+\begin{scope}[on background layer]
+    \node[draw=gray!50, dashed, fill=gray!3!white, rounded corners=4pt, fit=(raw) (filter) (ml) (thb), inner xsep=10pt, inner ysep=14pt, yshift=3pt] (bg1) {};
+    \node[font=\sffamily\bfseries\footnotesize, color=gray!65!black, anchor=north west] at ($(bg1.north west)+(4pt,-3pt)$) {STAGE I: DATA EXTRACTION \& PROPENSITY ESTIMATION};
+    \node[draw=docaccent!50, dashed, fill=docaccent!2!white, rounded corners=4pt, fit=(opt) (exact) (meta) (channels), inner xsep=10pt, inner ysep=14pt, yshift=3pt] (bg2) {};
+    \node[font=\sffamily\bfseries\footnotesize, color=docaccent, anchor=north west] at ($(bg2.north west)+(4pt,-3pt)$) {STAGE II: SINGLE-OBJECTIVE OPTIMIZATION \& SCALING BENCHMARKS};
+\end{scope}
+\end{tikzpicture}
+\caption{Phase I end-to-end architecture connecting empirical recovery estimation with exact MILP solvers and stochastic meta-heuristics.}
+\label{fig:workflow}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{In Scope:} Single-period planning over one 30-day cycle with six strategies, four operational caps, one retainer decision, held-out cohort validation (\texttt{N30\_unseenB}, $\text{THB~}11.80\text{M}$), scaling cohorts ($N=30, 100, 300$), and a browser \texttt{WebAssembly} decision simulator (\texttt{frontend/index.html}, built with \texttt{04\_build\_frontend.py} and \texttt{highs@1.15.3}).
+    \item \textbf{Out of Scope (Future Work):} Multi-period sequential escalation, field-collector vehicle routing, downside risk constraints (CVaR), and full multi-objective Pareto front benchmarking across MOEA algorithms.
+\end{itemize}
+
+\section{Assumptions}
+\begin{enumerate}
+    \item \textbf{Risk-Neutral Expectation:} Decisions maximize expected net cash $\mathbb{E}[R_{i,k}] = B_i\, r_{i,k}$ prior to payment observation; borrower outcomes are mutually independent.
+    \item \textbf{Multiplicative Strategy Lift \& Reachability:} Recovery rate follows $r_{i,k} = \min(0.90,\, \rho_i \lambda_k u_{i,k})$, where call center is the baseline ($\lambda_2=1.00$), single-cycle recovery is capped at $90\%$, and unreachable phones penalize digital/voice channels ($u_{i,k}=0.40$ for $k\in\{1,2\}$).
+    \item \textbf{Currency \& Costs:} LendingClub USD balances convert at fixed $33.0\text{ THB/USD}$. Direct costs and commissions ($25\%$ for agencies, consistent with the $16.6\%$ historical fee-to-recovery ratio in LendingClub) are deterministic planning figures.
+    \item \textbf{Thai Debt Collection Act B.E. 2558 Compliance:} Hard collection is bounded by cap $M$; accounts with $\text{dpd}_i \ge 90$ cannot be assigned ``No Action'' ($k=0$); litigation ($k=5$) requires $B_i \ge \text{THB~}100{,}000$.
+    \item \textbf{Resource vs. Contract Scaling Invariance:} Organizational operational limits ($B_{\max}, H, V, M$) scale proportionally with portfolio size ($N/30$) in Regime~1 (and remain fixed at $N=30$ staffing levels in Regime~2 stress tests). External law-firm contract parameters ($F = \text{THB~}40{,}000$, $L = 3$ minimum cases) remain fixed across all $N$, because they represent a single retainer agreement rather than internal headcount.
+    \item \textbf{Synthetic Behavioral Fields (Seed 613):} Because LendingClub omits days-past-due and phone status, $\text{dpd}_i \in \{30,60,90,120,180\}$ (probabilities $\{0.30,0.25,0.20,0.15,0.10\}$) and $\text{reachable}_i \sim \text{Bernoulli}(0.85)$ ($0.70$ for grades E through G) are synthetically generated with fixed seed \texttt{613}.
+\end{enumerate}
+
+\section{Model Formulation and Dimensions}
+
+\subsection{Index Sets and Parameters}
+Let $I = \{1,\dots,N\}$ denote accounts, $K = \{0,\dots,5\}$ strategies, and $A \subseteq I \times K$ eligible account-strategy pairs satisfying $(k=5 \implies B_i \ge 100{,}000)$ and $(\text{dpd}_i \ge 90 \implies k \neq 0)$, with $K_i = \{k \in K \mid (i,k) \in A\}$. Table~\ref{tab:params} lists all model parameters.
+
+\begin{table}[!ht]
+\centering
+\caption{Model parameters and baseline ($N=30$) values.}
+\label{tab:params}
+\small
+\begin{tabularx}{\textwidth}{llXl}
+\toprule
+\textbf{Symbol} & \textbf{Unit} & \textbf{Description} & \textbf{Baseline Value ($N=30$)} \\
+\midrule
+$B_i$ & THB & Outstanding balance ($33 \times \text{EAD}_i$, rounded to \text{THB~}100) & Empirical ($\text{THB~}9.04\text{M}$ total) \\
+$\rho_i$ & Ratio & ML base recovery rate ($\text{DPD}$-decayed hurdle output) & $\rho_i \in [0.01, 0.60]$ \\
+$\lambda_k, u_{i,k}$ & Scalar & Strategy lift and reachability multiplier ($0.40$ if unreachable, $k\in\{1,2\}$) & $\{0.30,0.55,1.00,1.40,1.70,2.30\}$ \\
+$c_{i,k}, \varphi_k$ & THB, Ratio & Direct cost and contingency commission rate ($0.25$ at $k=4$) & $\{0, 25, 350, 1800, 500, 8000+0.02 B_i\}$ \\
+$v_{i,k}$ & THB & Expected net marginal value: $B_i r_{i,k}(1-\varphi_k) - c_{i,k}$ & Derived per $(i,k) \in A$ \\
+$h_2$ & Hours & Call-center labor per account ($k=2$, else $0$) & $0.75\text{ h}$ \\
+$B_{\max}, H, V, M$ & THB, h, Slots, Accts & Budget, call hours, field visits, hard-collection cap & $150{,}000\text{ THB},\; 12\text{ h},\; 5,\; 10$ \\
+$F, L$ & THB, Cases & Fixed law-firm retainer and minimum legal batch size & $\text{THB~}40{,}000,\; 3$ cases \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Decision Variables, Objective, and Constraints}
+\begin{itemize}
+    \item $x_{i,k} \in \{0,1\}$ for $(i,k) \in A$: $1$ if strategy $k$ is assigned to account $i$, else $0$.
+    \item $y \in \{0,1\}$: $1$ if the law firm is engaged (retainer $F$ paid), else $0$.
+\end{itemize}
+The single-objective MILP maximizes expected net recovery in THB:
+\begin{equation}
+    \max_{\bm{x}, y} \; Z = \sum_{(i,k) \in A} v_{i,k} \, x_{i,k} \;-\; F \cdot y
+\end{equation}
+subject to:
+\begin{align}
+    &\sum_{k \in K_i} x_{i,k} = 1 && \forall i \in I && \text{(C1: One strategy per account)} \label{eq:c1} \\
+    &\sum_{(i,k) \in A} c_{i,k} \, x_{i,k} + F \cdot y \le B_{\max} && && \text{(C2: Expenditure budget)} \label{eq:c2} \\
+    &\sum_{i \in I} h_2 \, x_{i,2} \le H && && \text{(C3: Call-center labor hours)} \label{eq:c3} \\
+    &\sum_{i \in I} x_{i,3} \le V && && \text{(C4: Field visit slots)} \label{eq:c4} \\
+    &\sum_{i \in I} (x_{i,4} + x_{i,5}) \le M && && \text{(C5: Hard-collection cap)} \label{eq:c5} \\
+    &x_{i,5} \le y && \forall i : (i,5) \in A && \text{(C6: Disaggregated legal linking)} \label{eq:c6} \\
+    &L \cdot y \le \sum_{i \in I : (i,5) \in A} x_{i,5} && && \text{(C7: Minimum legal batch)} \label{eq:c7} \\
+    &x_{i,k}, y \in \{0, 1\} && \forall (i,k) \in A && \text{(C8: Binary integrality)} \label{eq:c8}
+\end{align}
+Constraint~(\ref{eq:c6}) is written in disaggregated per-account form ($x_{i,5} \le y$) rather than aggregate form ($\sum_i x_{i,5} \le N y$). Both share identical integer solutions, but disaggregation produces a substantially tighter continuous LP relaxation bound for Branch-and-Bound pruning. In addition, a bi-criterion formulation ($\max f_1 = \sum \mathbb{E}[R_{i,k}]x_{i,k}$ vs. $\min f_2 = \sum c_{i,k}x_{i,k} + Fy$) is implemented as a preliminary $\varepsilon$-constraint sweep in the repository, with full MOEA comparisons reserved for Phase~II.
+
+\subsection{Empirical Model Size Across Benchmarks}
+On $N=30$ Main (\texttt{accounts\_N30.csv}), $30 \times 6 = 180$ naive pairs lose $4$ legal-ineligible accounts ($B_i < 100\text{k}$) and $16$ $\text{dpd} \ge 90$ no-action pairs; \texttt{TH0016} violates both, so $4+16-1=20$ pairs are pruned, leaving $\mathbf{160}$ binary $x_{i,k}$ plus $\mathbf{1}$ retainer ($161$ variables). Disaggregated linking (\ref{eq:c6}) creates rows only for the $26$ legal-eligible accounts, yielding $30 \text{ (C1)} + 4 \text{ (C2 to C5)} + 26 \text{ (C6)} + 1 \text{ (C7)} = \mathbf{61}$ non-redundant rows. Table~\ref{tab:dims} summarizes dimensions across all benchmark cohorts.
+
+\begin{table}[!ht]
+\centering
+\caption{Model dimensions verified empirically on portfolio cohorts.}
+\label{tab:dims}
+\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l r r r r r@{}}
+\toprule
+\textbf{Cohort} & \textbf{Accounts ($N$)} & \textbf{Binary $x_{i,k}$ + $y$} & \textbf{C6 Linking Rows} & \textbf{Total Constraints} & \textbf{$\log_{10} |S|$} \\
+\midrule
+\texttt{N30\_main} (\texttt{TH0001} to \texttt{TH0030}) & 30 & 160 + 1 = 161 & 26 & 61 & 21.74 \\
+\texttt{N30\_unseenB} (\texttt{TH0031} to \texttt{TH0060}) & 30 & 156 + 1 = 157 & 26 & 61 & 21.43 \\
+\texttt{N100} (\texttt{TH0001} to \texttt{TH0100}) & 100 & 532 + 1 = 533 & 86 & 191 & 72.32 \\
+\texttt{N300} (\texttt{TH0001} to \texttt{TH0300}) & 300 & 1,624 + 1 = 1,625 & 271 & 576 & 219.31 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\section{Input Dataset and Recovery Model}
+Empirical data come from the Kaggle LendingClub loan corpus ($2,260,668$ loans, $145$ columns). Filtering \texttt{Charged Off} and \texttt{Default} loans yields $262,447$ records; excluding loans with exposure at default ($\text{EAD} = \texttt{funded\_amnt} - \texttt{total\_rec\_prncp}$, the principal still unpaid) below $\$500$ leaves \textbf{$260,640$ accounts} (mean observed recovery rate $10.61\%$, average collection expense $16.6\%$ of gross recovery).
+
+Because issue credit grades (A to G) show nearly flat recovery rates ($10.35\%$ for Grade A to $11.23\%$ for Grade F, test AUC $= 0.5299$), base propensity $\rho_i$ is predicted via a two-part hurdle model trained on 24 non-leaking loan/borrower features (75/25 split, \texttt{HistGradientBoostingClassifier} + \texttt{HistGradientBoostingRegressor}, 300 trees, lr $0.08$):
+\begin{equation}
+    \rho_i = P(\text{recovery} > 0 \mid \bm{z}_i) \times \mathbb{E}[\text{rate} \mid \text{recovered}, \bm{z}_i] \times \exp(-0.004 \cdot (\text{dpd}_i - 30)), \quad \rho_i \in [0.01, 0.60]
+\end{equation}
+The full classifier achieves test \textbf{AUC $= 0.7660$}, Brier score $0.1722$, and conditional rate MAE $0.0767$ across five non-leaking feature groups (loan contract, borrower demographics, credit history, current exposure, and collection state). 
+
+Table~\ref{tab:grades} (left) shows how credit grade alone fails: empirical recovery varies by less than one percentage point between Grades A ($10.35\%$) and F ($11.23\%$), while exposure at default more than doubles. Table~\ref{tab:grades} (right) lists seven representative accounts from \texttt{N30\_main}, including \texttt{TH0016} where both eligibility rules apply simultaneously.
+
+\begin{table}[!ht]
+\centering
+\caption{Empirical recovery profile by LendingClub credit grade ($260,640$ defaulted accounts) and representative input accounts from \texttt{accounts\_N30.csv}.}
+\label{tab:grades}
+\scriptsize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrr || lclrrl@{}}
+\toprule
+\multicolumn{5}{c||}{\textbf{Empirical Grade Profile (\texttt{model\_report.json})}} & \multicolumn{6}{c}{\textbf{Sample Cohort Accounts (\texttt{N30\_main})}} \\
+\textbf{Grade} & \textbf{Count} & \textbf{Mean EAD (THB)} & \textbf{$P(\text{rec}>0)$} & \textbf{Mean Rate} & \textbf{ID} & \textbf{Grade} & \textbf{DPD} & \textbf{Balance (THB)} & \textbf{$\rho_i$} & \textbf{Allowed} \\
+\midrule
+A & 13,621 & 268,142 & 59.37\% & 10.35\% & \texttt{TH0001} & B5 & 60 & 154,000 & 0.1320 & All 6 \\
+B & 50,640 & 287,813 & 66.15\% & 10.48\% & \texttt{TH0002} & A5 & 120 & 101,900 & 0.0310 & $k \neq 0$ (5) \\
+C & 82,763 & 342,003 & 67.63\% & 10.52\% & \texttt{TH0003} & D2 & 90 & 123,900 & 0.0647 & $k \neq 0$ (5) \\
+D & 59,324 & 391,807 & 68.32\% & 10.60\% & \texttt{TH0004} & D2 & 180 & 435,200 & 0.0642 & $k \neq 0$ (5) \\
+E & 35,419 & 468,807 & 70.09\% & 10.92\% & \texttt{TH0005} & C3 & 60 & 94,000 & 0.0950 & $k \neq 5$ (5) \\
+F & 14,323 & 531,779 & 72.44\% & 11.23\% & \texttt{TH0006} & C3 & 120 & 356,800 & 0.0886 & $k \neq 0$ (5) \\
+G & 4,550 & 576,353 & 72.15\% & 11.11\% & \texttt{TH0016} & A3 & 120 & 41,700 & 0.0136 & $k \neq 0, 5$ (4) \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+From this dataset, a stratified 300-account pool (\texttt{accounts\_pool.csv}: A 25, B 50, C 75, D 65, E 45, F 25, G 15) is partitioned into \texttt{N30\_main} ($\text{THB~}9{,}037{,}800$), \texttt{N30\_unseenB} ($\text{THB~}11{,}795{,}500$), \texttt{N100} ($\text{THB~}33{,}808{,}800$), and full \texttt{N300} ($\text{THB~}118{,}633{,}300$).
+
+\section{Problem Size}
+For \texttt{N30\_main}, $1$ account (\texttt{TH0016}) has $4$ allowed strategies, $18$ accounts have $5$, and $11$ have $6$. Thus, the candidate search space size is:
+\begin{equation}
+    |S| = \prod_{i=1}^{30} |K_i| = 4^1 \cdot 5^{18} \cdot 6^{11} \approx \mathbf{5.54 \times 10^{21}} \quad \text{(unconstrained: } 6^{30} \approx 2.21 \times 10^{23}\text{)}
+\end{equation}
+This exceeds the course minimum ($3 \times 10^6$) by $1.85 \times 10^{15}$; exhaustive enumeration at $10^9$ evaluations/s would take $\approx 175{,}000\text{ years}$. 
+
+On \texttt{N30\_unseenB}, $N=100$, and $N=300$, $|S|$ equals $2.69\times 10^{21}$, $2.09\times 10^{72}$, and $2.04\times 10^{219}$ respectively.
+
+\section{Algorithms and Parameter Settings}
+
+\subsection{Exact Solvers, Bounds, and Greedy Baseline}
+\begin{itemize}
+    \item \textbf{HiGHS MILP (\texttt{scipy.optimize.milp}):} Exact branch-and-cut baseline providing $Z^*$.
+    \item \textbf{Custom Branch-and-Bound (\texttt{linprog}):} Best-bound priority queue initialized with the Greedy incumbent, branching on retainer $y$ first (score scaled $\times 10$) then the most fractional $x_{i,k}$, pruning whenever $\bar{Z}_{\text{LP}} \le Z_{\text{inc}}$. Evaluated up to node cap ($10{,}000$ at $N=30$, $1{,}000$ at $N=100$; plus \texttt{results\_N30.json} reference at $20{,}000$).
+    \item \textbf{LP Relaxation \& Duals:} Solves relaxed continuous problem for upper bound $\bar{Z}_{\text{LP}}$ and resource shadow prices, cross-checked by MILP $+1$-unit perturbations.
+    \item \textbf{Dynamic Programming (MCKP Relaxation):} Retains only budget (C2) discretized in $\text{THB~}100$ steps, solving backward Bellman recursion $f_s(b) = \max_{k \in K_s}\{W_{s,k} + f_{s+1}(b - \lceil c_{s,k} \rceil)\}$ for $y \in \{0,1\}$. Serves as an upper bound because including hours, visits, and hard cap causes a 4D state explosion.
+    \item \textbf{Greedy Baseline:} Starts each account at lowest cost and iteratively applies the feasible single-account upgrade maximizing $\Delta Z / \max(\Delta \text{cost}, 1)$, requiring $\mathcal{O}(N^2 K)$ evaluations.
+\end{itemize}
+
+\subsection{Meta-Heuristic Encoding, Penalty, and Parameters}
+Both GA and SA encode plans as integer vectors $\bm{a} = (a_1,\dots,a_N)$ with $a_i \in K_i$, preserving (C1) and eligibility strictly by construction ($y(\bm{a}) = \mathbf{1}(\exists i: a_i = 5)$). Capacity and legal-batch violations enter an external penalty:
+\begin{equation}
+    \text{fit}(\bm{a}) = Z(\bm{a}) - 10^5 \cdot \left( \frac{(\text{Cost}-B_{\max})^+}{1000} + 10(\text{Hours}-H)^+ + 10(\text{Visits}-V)^+ + 10(\text{Hard}-M)^+ + 10(Ly - n_{\text{legal}})^+ \right)
+\end{equation}
+
+\begin{table}[!ht]
+\centering
+\caption{Meta-heuristic hyperparameters executed across 3 seeds (\texttt{0, 1, 2}) in \texttt{src/03b\_phase1\_benchmark.py}.}
+\label{tab:mh_params}
+\small
+\begin{tabularx}{\textwidth}{llX}
+\toprule
+\textbf{Method} & \textbf{Parameter} & \textbf{Setting} \\
+\midrule
+\textbf{Genetic Algorithm (GA)} & Population / Generations & $N_{\text{pop}} = 120$, $G = 400$ ($48{,}000$ evals); $2$ elites retained \\
+ & Selection / Crossover / Mutation & Tournament ($k_t=3$); Uniform ($p_c=0.90$); Resample from $K_i$ ($p_m=1.5/N$) \\
+\textbf{Simulated Annealing (SA)} & Temperature / Schedule & $T_0 = 10^6$ (ablation tested $2\times 10^4$), geometric $\alpha = 0.99975$, $60{,}000$ steps \\
+ & Move Operators & Single-gene resampling ($70\%$) + two-account swap ($30\%$); Metropolis criterion \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Experimental Results (Phase I)}
+
+Benchmarks were executed on identical Python/Linux hardware (\texttt{src/03b\_phase1\_benchmark.py}, seeds \texttt{0, 1, 2}). We have six configurations for the dataset to understand behavior of each algorithm:
+
+\begin{description}
+	\item[main] \texttt{N30\_main}
+	\item[unseen] \texttt{N30\_unseenB}
+	\item[proportionally scaled capacities] \texttt{N100\_prop}, \texttt{N300\_prop} with contract $F=\text{THB~}40{,}000,\; L=3$ fixed
+	\item[strictly frozen $N=30$ capacities] \texttt{N100\_frozen}, \texttt{N300\_frozen}
+\end{description}
+
+\subsection{Benchmark Comparison Across Different Scales}
+Table~\ref{tab:master} reports exact objectives, bounds, greedy baselines, stochastic meta-heuristic statistics, and wall-clock runtimes. All $36$ GA/SA runs satisfied every constraint ($100\%$ feasibility). Figures~\ref{fig:gap} and~\ref{fig:time} plot optimality gap and CPU time progression.
+
+\begin{table}[!ht]
+\centering
+\caption{Phase I comparative results across cohorts and capacity regimes (seeds \texttt{0, 1, 2}; gaps relative to MILP $Z^*$).}
+\label{tab:master}
+\scriptsize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l r r r r r r r r@{}}
+\toprule
+\textbf{Instance} & \textbf{MILP $Z^*$ (THB)} & \textbf{MILP $t$} & \textbf{LP Gap} & \textbf{Greedy Gap ($t$)} & \textbf{GA Mean (SD)} & \textbf{GA Gap ($t$)} & \textbf{SA Mean (SD)} & \textbf{SA Gap ($t$)} \\
+\midrule
+\texttt{N30\_main} & 1,099,661.34 & 0.40 s & 1.411\% & 15.63\% (0.54 s) & 1,097,443 (1,932) & 0.202\% (15.8 s) & 1,099,661 (0) & \textbf{0.000\%} (16.4 s) \\
+\texttt{N30\_unseenB} & 1,365,227.21 & 0.56 s & 1.929\% & 14.38\% (0.32 s) & 1,357,469 (7,126) & 0.568\% (14.6 s) & 1,365,227 (0) & \textbf{0.000\%} (17.8 s) \\
+\texttt{N100\_prop} & 4,260,700.84 & 1.77 s & 0.086\% & 20.65\% (5.13 s) & 4,227,544 (8,280) & 0.778\% (19.0 s) & 4,249,428 (1,333) & \textbf{0.265\%} (21.8 s) \\
+\texttt{N300\_prop} & 15,493,104.26 & 1.71 s & 0.013\% & 20.99\% (55.70 s) & 15,138,828 (71,639) & 2.287\% (17.2 s) & 15,387,214 (9,352) & \textbf{0.683\%} (18.3 s) \\
+\texttt{N100\_frozen} & 2,803,548.13 & 1.61 s & 1.269\% & 9.50\% (2.30 s) & 2,716,007 (39,405) & 3.123\% (14.3 s) & 2,790,766 (3,005) & \textbf{0.456\%} (16.4 s) \\
+\texttt{N300\_frozen} & 7,158,140.96 & 2.01 s & 1.280\% & 4.19\% (19.23 s) & 6,876,006 (49,721) & 3.941\% (22.0 s) & 6,949,572 (58,299) & \textbf{2.914\%} (29.4 s) \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.96\textwidth]{fig_p1_scaling_gap.png}
+\caption{Optimality gap scaling relative to HiGHS MILP (left) and root LP integrality gap collapse under disaggregated linking (right).}
+\label{fig:gap}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.9\textwidth]{fig_p1_scaling_time.png}
+\caption{Wall-clock CPU runtime across portfolio scale ($N=30, 100, 300$, proportional capacity regime).}
+\label{fig:time}
+\end{figure}
+
+\subsection{Bound Hierarchy, Custom B\&B, and SA Ablation}
+\begin{itemize}
+    \item \textbf{DP Upper Bounds:} Solving budget-only DP required $0.01\text{ to }0.70\text{ s}$, yielding upper bounds THB 1,148,052 ($N=30$ main, 24 hard cases $>$ 10), THB~1,411,998 ($N=30$ B), THB~4,416,394 ($N=100$ prop), and THB~16,074,847 ($N=300$ prop, 222 hard cases $>$ 100). \\Across all runs, the strict bound hierarchy $Z_{\text{DP}} \ge \bar{Z}_{\text{LP}} \ge Z^* \ge Z_{\text{SA}} \ge Z_{\text{GA}} \gg Z_{\text{Greedy}}$ holds without exception.
+    \item \textbf{Custom B\&B:} On \texttt{N30\_unseenB}, custom B\&B proved optimality in \texttt{1,697} nodes ($848$ pruned, \texttt{11.80 s}). On \texttt{N30\_main}, B\&B located exact $Z^* = \text{THB~}1{,}099{,}661.34$ within a \texttt{10,000}-node budget ($1{,}396$ pruned, \texttt{141.0 s}, heap still open due to tied LP relaxations; the \texttt{20,000}-node log in \texttt{results\_N30.json} closed at \texttt{6,267} nodes). On \texttt{N100\_prop}, a \texttt{1,000}-node budget (\texttt{37.43 s}) remained stuck at the Greedy incumbent ($20.65\%$ gap).
+    \item \textbf{SA Initial-Temperature Ablation (\texttt{N30\_main}):} Across 3 seeds with $T_0 = 20{,}000$, all runs froze prematurely at \text{THB~}944,293.22 ($14.13\%$ gap, $y=0$, zero legal cases), whereas $T_0 = 10^6$ hit $Z^*$ on $3/3$ seeds ($0.000\%$ gap). Figure~\ref{fig:conv} shows convergence trajectories.
+    \item \textbf{Statistical Test:} Across all 18 paired stochastic runs (6 instances $\times$ 3 seeds), SA achieved an overall mean gap of $0.720\%$ vs. GA's $1.816\%$ (two-sided Wilcoxon signed-rank test, $W = 1.0$, $p = 0.00035$).
+\end{itemize}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=1\textwidth]{fig_p1_convergence_ablation.png}
+\caption{Search convergence on $N=30$ showing SA retainer-barrier trapping at $T_0=2\times 10^4$ (left) and $N=300$ scaling behavior (right).}
+\label{fig:conv}
+\end{figure}
+
+\subsection{Optimal Strategy Allocation and Sensitivity Analysis}
+On the primary portfolio (\texttt{N30\_main}, $\text{THB~}9.04\text{M}$ total exposure), the optimal policy engages the external law firm ($y=1$, $5$ litigation cases). The policy makes $\text{THB~}1{,}295{,}662.03$ in gross expected recovery ($14.34\%$ of book value) at a direct operational and retainer cost of $\text{THB~}147{,}575.00$ and external agency commissions of $\text{THB~}48{,}425.69$, yielding $Z^* = \text{THB~}1{,}099{,}661.34$ ($12.17\%$ of total exposure, or a $7.45\times$ net return per baht of direct budget spent).
+
+ Table~\ref{tab:sensitivity} details resource utilization, LP shadow prices, and strategy mixes across all benchmarks, and Figure~\ref{fig:mix} compares channel proportions across regimes.
+
+\begin{table}[!ht]
+\centering
+\caption{Optimal allocation mix, cost, and LP shadow prices across scales and capacity regimes.}
+\label{tab:sensitivity}
+\scriptsize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l r l r r r r@{}}
+\toprule
+\textbf{Instance} & \textbf{Cost / Cap (THB)} & \textbf{Mix (\texttt{0/1/2/3/4/5})} & \textbf{$\partial Z / \partial B_{\max}$} & \textbf{$\partial Z / \partial H$} & \textbf{$\partial Z / \partial V$} & \textbf{$\partial Z / \partial M$} \\
+\midrule
+\texttt{N30\_main} & 147,575 / 150,000 & \texttt{0 / 1 / 14 / 5 / 5 / 5} & THB~1.28 / THB~1 & THB~0.00 / h & THB~7,687 / visit & THB~7,113 / acct \\
+\texttt{N30\_unseenB} & 149,941 / 150,000 & \texttt{0 / 1 / 14 / 5 / 6 / 4} & THB~1.51 / THB~1 & THB~0.00 / h & THB~7,915 / visit & THB~6,818 / acct \\
+\texttt{N100\_prop} & 499,890 / 500,000 & \texttt{1 / 4 / 45 / 17 / 13 / 20} & THB~1.51 / THB~1 & THB~0.00 / h & THB~6,944 / visit & THB~6,817 / acct \\
+\texttt{N300\_prop} & 1,499,998 / 1,500,000 & \texttt{7 / 14 / 129 / 50 / 40 / 60} & THB~1.78 / THB~1 & THB~0.00 / h & THB~9,041 / visit & THB~8,207 / acct \\
+\texttt{N100\_frozen} & 148,628 / 150,000 & \texttt{7 / 62 / 16 / 5 / 6 / 4} & THB~2.08 / THB~1 & THB~16,937 / h & THB~32,859 / visit & THB~28,894 / acct \\
+\texttt{N300\_frozen} & 149,988 / 150,000 & \texttt{37 / 232 / 16 / 5 / 7 / 3} & THB~2.75 / THB~1 & THB~42,910 / h & THB~71,653 / visit & THB~65,174 / acct \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.9\textwidth]{fig_p1_strategy_mix_scales.png}
+\caption{Optimal allocation share by channel across cohorts and capacity regimes (rendered based on numbers in Table \ref{tab:sensitivity}).}
+\label{fig:mix}
+\end{figure}
+
+\section{Result Discussion and Verification}
+
+\subsection{Operational Interpretation of Findings}
+\begin{enumerate}
+    \item \textbf{Why Greedy Fails ($14.4\%\text{ to }21.0\%$ Gap):} Single-account marginal ratios ($\Delta Z / \Delta \text{cost}$) never trigger litigation ($y=0$). Assigning legal action to a single borrower bears the full $\text{THB~}40{,}000$ retainer fee and violates the $L=3$ constraint. \\Greedy diverts high-balance accounts to external agencies ($25\%$ commission), spending only $\text{THB~}18{,}925$ on \texttt{N30\_main} and leaving $\text{THB~}171{,}881$ of net value uncaptured. The nested upgrade loop scales as $\mathcal{O}(N^2 K)$, taking \texttt{55.70 s} at $N=300$, which is nearly $3\times$ slower than SA or GA.
+    \item \textbf{Shadow Prices Reveal Bottlenecks:} Call-center hours carry zero price under proportional scaling, ($10.5/12\text{ h}$ used at $N=30$, $96.75/120\text{ h}$ at $N=300$), meaning overtime hiring adds zero value. Conversely, budget, field visits ($\text{THB~}7.7\text{k}\text{ to }9.0\text{k}$ per visit vs. $\sim \text{THB~}2.5\text{k}$ field cost), and conduct cap $M$ bind tightly. \\Under frozen staffing (\texttt{N300\_frozen}), the optimizer shifts $77.3\%$ of accounts (\texttt{232/300}) to low-cost SMS/LINE, yet still allocates the exact minimum $L=3$ litigation cases while call-hour marginal value rises to $\text{THB~}42{,}910/\text{h}$.
+    \item \textbf{Retainer Invariance:} The same model is valid if we treat $F$ and $L$ as fixed contract constants independent of $N$. \\An exploratory test erroneously scaling $L \propto N/30$ ($L=30$ at $N=300$) erected a $3\text{M}$ penalty wall that locked SA in the $y=0$ basin ($19.86\%$ gap), whereas fixed $L=3$ yielded a $0.683\%$ SA mean gap.
+\end{enumerate}
+
+\subsection{Exact vs. Meta-Heuristic Trade-Offs}
+All MILP and stochastic methods passed exact constraint verification (\texttt{violation == 0.0} across all 36 GA/SA runs and 6 MILP solutions). 
+
+We can make a comparison of different algorithms that we tested for the following methodological trade-offs:
+\begin{enumerate}
+    \item \textbf{Where Exact MILP Wins:} The formulation is linear and disaggregated linking ($x_{i,5} \le y$). Such arrangement keeps the continuous polytope tight (shrinking the root LP gap from $1.411\%$ at $N=30$ to $0.013\%$ at $N=300$, with only $4$ fractional variables out of $1{,}625$). C++ based HiGHS solves all instances in $0.40\text{ to }2.01\text{ s}$ with a $0\%$ optimality certificate. \\Meta-heuristics do not outperform HiGHS in runtime or precision on linear problems of this size.
+    \item \textbf{Why SA Outperforms GA ($p = 0.00035$):} At $N=300$, uniform crossover splices half of each parent's $300$-gene assignment vector simultaneously, disrupting delicately balanced resource feasibility and widening GA's gap to $2.287\%$ ($\text{SD} = 71{,}639$). \\Simulated Annealing executes local 1-gene flips ($70\%$) and pairwise swaps ($30\%$), maintaining near-saturated constraint efficiency ($0.683\%$ gap at $N=300$) while escaping the initial retainer barrier via $T_0 = 10^6$.
+    \item \textbf{Role of Meta-Heuristics Relative to Custom B\&B:} Our pure-Python Branch-and-Bound solver already stalls within $1{,}000$ nodes on $N=100$. SA and GA scale near-linearly in evaluation cost ($16\text{ to }29\text{ s}$) with guaranteed feasibility. \\More practically, exact MILP requires linear separability. Real world non-linear multi-touch response saturation or black-box uplift predictors break linear formulations, making an integer-vector SA/GA engine necessary in future non-linear extensions.
+    \item \textbf{Interactive WebAssembly Cross-Check (\texttt{frontend/index.html}):} The browser decision-support tool executes exact \texttt{highs@1.15.3} MILP alongside JavaScript GA and SA across $N \in [5,300]$. 
+    \\The model is exported with 4-decimal CPLEX LP coefficients (\texttt{src/04\_build\_frontend.py}). An in-browser HiGHS solver reproduces the identical \texttt{N30\_main} optimal net recovery ($\text{THB~}1{,}099{,}661$), cost ($\text{THB~}147{,}575$), and LP bound ($\text{THB~}1{,}115{,}180$). The web platform also calculates an alternate dual simplex vertex for shadow prices.
+\end{enumerate}
+
+%\subsection{Verification Ledger and Phase II Transition}
+%Table~\ref{tab:verify} summarizes all verification checks passed by Phase~I deliverables. Beyond single-objective optimization, the bicriterion $\varepsilon$-constraint formulation ($\max f_1$ gross recovery subject to $f_2 \le \varepsilon$ total collection cost across $27$ budget levels in $\text{THB~}[10{,}000,\, 400{,}000]$) is already implemented in \texttt{src/optimizer.py} and \texttt{src/03\_run\_experiments.py}. Phase~II will extend this baseline with multi-objective GA and SA solvers evaluated against the exact Pareto frontier using Hypervolume (HV), Generational Distance (GD), Spacing ($S$), and CPU runtime.
+%
+%\begin{table}[!ht]
+%\centering
+%\caption{Phase I analytical and computational verification ledger.}
+%\label{tab:verify}
+%\footnotesize
+%\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llc@{}}
+%\toprule
+%\textbf{Check} & \textbf{Evidence / Artifact} & \textbf{Outcome} \\
+%\midrule
+%Combinatorial Scale ($|S| \ge 3\times 10^6$) & \texttt{N30\_main}: $5.54\times 10^{21}$; \texttt{N300}: $2.04\times 10^{219}$ & \passmark \\
+%Exact vs. Custom B\&B Primal Match & \texttt{N30\_main} ($6,267$ nodes) \& \texttt{N30\_unseenB} ($1,697$ nodes) match $Z^*$ & \passmark \\
+%Bound Ordering & $Z_{\text{DP}} \ge \bar{Z}_{\text{LP}} \ge Z^* \ge Z_{\text{SA}} \ge Z_{\text{GA}} \gg Z_{\text{Greedy}}$ across cohorts & \passmark \\
+%Constraint Satisfaction & $6/6$ MILP plans and $36/36$ seeded GA/SA plans ($\texttt{violation == 0.0}$) & \passmark \\
+%Non-Parametric Solver Dominance & Paired Wilcoxon ($n=18$): SA vs. GA, $W=1.0$, $p=0.00035$ & \passmark \\
+%\bottomrule
+%\end{tabular*}
+%\end{table}
+
+% ==============================================================================
+% PHASE II: MULTI-OBJECTIVE OPTIMIZATION, ABLATIONS, AND PARETO ANALYSIS
+% ==============================================================================
+\clearpage
+\section{Phase II: Multi-Objective Optimization, Ablations, and Pareto Analysis}
+
+We take the debt collection planning model from single-objective net recovery ($Z = f_1 - f_2$ at fixed budget $B_{\max}$) to two-criteria trade-off discovery. Lending institutions can inspect how marginal capital outlays expand gross collections across organizational regimes before committing fixed legal retainers by observing the entire non-dominated frontier \cite{taha2017,sharma2022}.
+
+\subsection{Objective Formulation and Reference Frontier \texorpdfstring{($PF^*$)}{(PF*)}}
+Retaining the eligible pair set $A$ from the previous phase of Single Objective Optimization, expected gross recovery $\mathbb{E}[R_{i,k}] = B_i r_{i,k}$, up-front out-of-pocket costs $c_{i,k}$, conduct restrictions, staffing hours $H$, field visit slots $V$, hard-collection cap $M$, and litigation threshold $(F, L)$ defined in the prior mathematical formulation, Phase~II is formulated as:
+\begin{align}
+\max \; f_1(\bm{x},y) &= \sum_{(i,k) \in A} \mathbb{E}[R_{i,k}]\, x_{i,k} \quad (\text{Expected Gross Recovery, THB}), \\
+\min \; f_2(\bm{x},y) &= \sum_{(i,k) \in A} c_{i,k}\, x_{i,k} + F \cdot y \quad (\text{Out-of-Pocket Collection Cost + Retainer, THB}),
+\end{align}
+subject to Equations~(\ref{eq:c1}) and (\ref{eq:c3})--(\ref{eq:c8}), omitting the fixed budget ceiling (\ref{eq:c2}) so the entire feasible cost spectrum emerges. 
+
+A feasible portfolio $(\bm{x}^*, y^*)$ Pareto-dominates $(\bm{x}, y)$ if and only if $f_1(\bm{x}^*, y^*) \ge f_1(\bm{x}, y)$, $f_2(\bm{x}^*, y^*) \le f_2(\bm{x}, y)$, and at least one inequality is strict \cite{deb2002,sharma2022}.
+
+To establish a certified ground-truth reference set $PF^*$ for every benchmark set (\texttt{N30\_main}, \texttt{N100\_prop}, and \texttt{N300\_prop}), \texttt{src/mo\_optimizer.py} solves a $120$-point adaptive $\varepsilon$-constraint MILP grid using HiGHS \cite{taha2017,highs2018}, augmented with minimum-cost and maximum-recovery endpoints, and filters strict non-dominated solutions. This generates a set of $50$ unique non-dominated choices of decisions on \texttt{N30\_main} ($7.08\text{ s}$, cost $\text{THB~}400\text{ to }224{,}776$), $55$ on \texttt{N100\_prop} ($19.39\text{ s}$, $\text{THB~}1{,}350\text{ to }718{,}294$), and $61$ on \texttt{N300\_prop} ($30.59\text{ s}$, $\text{THB~}3{,}675\text{ to }2{,}292{,}360$). 
+
+As verified across $200$ random mixed portfolios, vectorized evaluators match \texttt{Instance.evaluate} within $< 10^{-8}$.
+
+\subsection{Ablation 1: Where the Weighted Sum Method (WSM) Fails}
+Standard weighted scalarization minimizes $J(w) = -w f_1/\Delta f_1 + (1-w) f_2/\Delta f_2$ across $101$ uniform weights $w \in [0, 1]$ on \texttt{N30\_main}. Despite solving $101$ exact MILPs, WSM recovers only $31$ non-dominated solutions ($\text{HR} = 0.9439$, $\text{GD}_{\text{slide}} = 0.0991$) and suffers a severe blind spot precisely in the management operating zone.
+
+\begin{itemize}
+    \item \textbf{Geometric Cause (Fixed-Charge Retainer Non-Convexity):} Activating lawsuit retainer choice ($y: 0 \to 1$) immediately charges $F = \text{THB~}40{,}000$ and forces at least $L=3$ legal allocations. This creates a broad flat valley and inward non-convex step in $(f_2, f_1)$ space between zero-litigation portfolios and deep-litigation portfolios.
+    \item \textbf{Empirical Failure Mode:} Because any linear tangent hyperplane supporting the convex hull skips inward pockets, sweeping $w \in [0,1]$ jumps discontinuously from $(f_2 = \text{THB~}18{,}575,\, f_1 = \text{THB~}1{,}140{,}228)$ with $0$ litigation accounts directly to $(f_2 = \text{THB~}180{,}527,\, f_1 = \text{THB~}1{,}369{,}591)$ with $7$ litigation accounts (Figure~\ref{fig:p2_pareto}a). Consequently, WSM skips \textbf{$21/50$ exact $PF^*$ points} spanning all $3\text{-to-}6$ litigation mixes, completely missing the Phase~I operating budget $B_{\max} = \text{THB~}150{,}000$.
+\end{itemize}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{fig_p2_pareto_ablations.png}
+\caption{Phase II ablations and frontier recovery on \texttt{N30\_main}: (a) Weighted Sum MILP ($31$ points) skips $21/50$ non-convex retainer solutions around the $\text{THB~}150\text{k}$ budget; (b) Modified NSGA-II and NSGA-III reconstruct both frontier branches cleanly compared to Vanilla NSGA-II and MOSA.}
+\label{fig:p2_pareto}
+\end{figure}
+
+\subsection{Ablation 2: Multi-Objective Algorithms and NSGA-III Trade-Offs}
+We implement and benchmark four stochastic solvers in \texttt{src/mo\_optimizer.py} under constrained non-dominated ranking \cite{deb2002} and compare them against Vanilla NSGA-II (Ablation~2) without domain operators (Table~\ref{tab:p2_algos}). All MOEAs retain an external feasible non-dominated archive updated each generation.
+
+\begin{table}[!ht]
+\centering
+\caption{Multi-objective meta-heuristic algorithms and hyperparameter settings.}
+\label{tab:p2_algos}
+\scriptsize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llll@{}}
+\toprule
+\textbf{Method} & \textbf{Selection / Archiving} & \textbf{Domain Operators} & \textbf{Parameters} \\
+\midrule
+NSGA-II (Baseline~\cite{deb2002}) & Crowded rank \cite{deb2002}, binary tourn. & None (uniform int + rand init) & $N_p{=}80$, $\text{Gen}{=}120$, $p_c{=}0.90$, $p_m{=}1.5/N$ \\
+NSGA-II & Crowded rank \cite{deb2002}, ext. archive & Budget-stratified init, repair, $12\%$ legal toggle & $N_p{=}80$, $\text{Gen}{=}120$, $p_c{=}0.90$, $p_m{=}1.5/N$ \\
+NSGA-III & $25$ Das-Dennis refs \cite{deb2014}, ext. archive & Budget-stratified init, repair, $12\%$ legal toggle & $N_p{=}80$, $\text{Gen}{=}120$, $n_{\text{ref}}{=}25$, $p_c{=}0.90$ \\
+MOSA & Chebyshev archive ($120$ cap) \cite{sharma2022} & 1-flip / swap ($30\%$), repair, $6\%$ legal toggle & $\text{Iters}{=}32\text{k}$, $T_0{=}0.25$, $\alpha{=}0.99982$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\textbf{Ablation 2 (Need for Domain Operators):} Standard random initialization and unguided single-gene crossover generate infeasible or retainer-trapped children ($\text{HR} = 0.9495 \pm 0.0136$, $\text{GD}_{\text{slide}} = 0.0551 \pm 0.0235$ on \texttt{N30\_main}). 
+
+We use three lightweight domain operators:
+
+\begin{enumerate}
+	\item budget-stratified initialization across $y=0$ and $y=1$
+	\item marginal-loss resource repair for $(H,V,M,L)$
+	\item a $12\%$ batch legal toggle jumping across $y=0 \leftrightarrow \{L\dots M\}$ litigation bundles, 
+\end{enumerate}
+
+The setup boosts NSGA-II on \texttt{N30\_main} to $\text{HR} = 0.9994 \pm 0.0010$ and shrinks $\text{GD}_{\text{slide}}$ by $10\times$ to $0.0055 \pm 0.0006$ (paired Wilcoxon $W=0.0,\, p=0.00195$, $n=10$). It does so while median binary coverage reaches $C(\text{NSGA-II}, \text{Vanilla}) = 0.6429$ versus $C(\text{Vanilla}, \text{NSGA-II}) = 0.0970$.
+
+\textbf{Discussion of NSGA-III Pros and Cons in this MOO case:}
+\begin{itemize}
+    \item \emph{Pros:} Replacing crowding distance with hyperplane normalization and niche counting against $25$ uniform Das-Dennis reference rays \cite{deb2014}, NSGA-III anchors boundary and concave-shoulder regions more tightly. \\
+    It returns statistically superior Euclidean proximity ($\text{GD}_{\text{slide}}$) over NSGA-II across all $30$ matched runs ($W=90.0$, $p=0.00256$; reducing $\text{GD}_{\text{slide}}$ from $0.0472$ to $0.0405$ at $N=300$ and improving best $\text{HR}$ to $0.9451$ vs. $0.9409$). \\ If decision makers add $M \ge 4$ objectives (e.g., complaint rate or workload balance), crowding distance in NSGA-II loses selection pressure whereas NSGA-III reference rays scale cleanly \cite{deb2014,sharma2022}.
+    \item \emph{Cons:} On a $2$-objective discontinuous front ($M=2$), uniform simplex rays land directly inside the empty retainer gap where $\rho_j = 0$. This wastes reference directions while costing extra wall-clock overhead per generation ($2.90\text{ to }4.33\text{ s}$ vs. $2.61\text{ to }4.03\text{ s}$). \\NSGA-III shows slightly higher Spacing error ($0.0055\text{ to }0.0058$ vs. NSGA-II's $0.0045\text{ to }0.0053$) and no statistically significant global Hypervolume advantage over NSGA-II across the $30$ pooled runs ($W=192.0$, $p=0.416$).
+    \item \emph{MOSA Comparison:} MOSA shows oscillating Chebyshev weights $\lambda_t$ and archive restarts. However, single-chain trajectory sampling struggles to populate wide discrete plateaus under fixed evaluation budgets, trailing both population EAs significantly across all scales ($\text{HR} = 0.8705$ at $N=300$; Wilcoxon $W=0.0$, $p=1.86\times 10^{-9}$).
+\end{itemize}
+
+\subsection{Multi-Scale Benchmark, Coverage Matrix, and Statistical Validation}
+Table~\ref{tab:p2_metrics} presents benchmark performance across all sets of cohort using Hypervolume Ratio $\text{HR} = \text{HV}(S)/\text{HV}(PF^*)$ with nadir $(1.05, 1.05)$, Inverted-Reference Slide $\text{GD}_{\text{slide}}$, Schott $L_1$ Spacing, median binary Coverage $C(A,B)$ \cite{sharma2022,deb2002}, and CPU runtime. Every single solution returned across all $100$ stochastic runs satisfies all problem constraints ($100.0\%$ feasibility). 
+
+Table~\ref{tab:p2_metrics} and Figure~\ref{fig:p2_scaling} show that while exact $\varepsilon$-MILP runtime grows $4.3\times$ to $30.59\text{ s}$ on \texttt{N300\_prop}, one pass of NSGA-II or NSGA-III finishes in $4.03\text{ to }4.33\text{ s}$ ($7.1\text{ to }7.6\times$ faster) with $93.6\%\text{ to }94.0\%$ hypervolume recovery. On \texttt{N300\_prop} median runs, coverage confirms near-parity between EAs ($C(\text{NSGA-III},\text{NSGA-II})=0.4259$ vs. $C(\text{NSGA-II},\text{NSGA-III})=0.4509$) and overwhelming EA dominance over MOSA ($C(\text{NSGA-II},\text{MOSA})=0.9833$ vs. $0.0247$).
+
+\begin{table}[!ht]
+\centering
+\caption{Phase II multi-scale benchmark ($10$ seeds per solver, mean $\pm$ SD, $100.0\%$ feasible solutions; \textcolor{red!75!black}{\textbf{red}} = best heuristic per cohort metric, \textcolor{blue!75!black}{\textbf{blue}} = second best; at $N{=}100$, unrounded HR is $0.97688$ for NSGA-III vs. $0.97687$ for NSGA-II).}
+\label{tab:p2_metrics}
+\scriptsize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcccccc@{}}
+\toprule
+\textbf{Cohort} & \textbf{Solver} & \textbf{HR ($\uparrow$)} & \textbf{Slide GD ($\downarrow$)} & \textbf{Spacing ($\downarrow$)} & \textbf{$|\text{PF}|$} & \textbf{CPU (s)} & \textbf{$C(\text{Alg}, \text{MOSA})$} \\
+\midrule
+\texttt{N30\_main} & Exact $\varepsilon$-MILP & $1.0000$ & $0.0000$ & $0.0179$ & $50$ & $7.08$ & $0.7982$ \\
+($N=30$) & NSGA-II (Vanilla) & $0.9495 \pm 0.0136$ & $0.0551 \pm 0.0235$ & $0.0087 \pm 0.0021$ & $105.9$ & \bestval{2.13} & $0.2719$ \\
+ & NSGA-II & \bestval{0.9994 $\pm$ 0.0010} & \secval{0.0055 $\pm$ 0.0006} & \bestval{0.0045 $\pm$ 0.0005} & $167.4$ & \secval{2.61} & \secval{0.7632} \\
+ & NSGA-III & \secval{0.9985 $\pm$ 0.0014} & \bestval{0.0054 $\pm$ 0.0009} & \secval{0.0058 $\pm$ 0.0007} & $186.4$ & $2.90$ & \bestval{0.8684} \\
+ & MOSA & $0.9832 \pm 0.0025$ & $0.0160 \pm 0.0017$ & $0.0070 \pm 0.0012$ & $118.0$ & $5.47$ & $1.0000$ \\
+\midrule
+\texttt{N100\_prop} & Exact $\varepsilon$-MILP & $1.0000$ & $0.0000$ & $0.0172$ & $55$ & $19.39$ & $0.9750$ \\
+($N=100$) & NSGA-II & \secval{0.9769 $\pm$ 0.0043} & \secval{0.0196 $\pm$ 0.0029} & \bestval{0.0050 $\pm$ 0.0005} & $163.1$ & \bestval{3.39} & \secval{0.9000} \\
+ & NSGA-III & \bestval{0.9769 $\pm$ 0.0023} & \bestval{0.0176 $\pm$ 0.0020} & \secval{0.0057 $\pm$ 0.0009} & $183.0$ & \secval{3.76} & \bestval{0.9833} \\
+ & MOSA & $0.9358 \pm 0.0059$ & $0.0439 \pm 0.0042$ & $0.0070 \pm 0.0042$ & $122.8$ & $6.72$ & $1.0000$ \\
+\midrule
+\texttt{N300\_prop} & Exact $\varepsilon$-MILP & $1.0000$ & $0.0000$ & $0.0159$ & $61$ & $30.59$ & $0.9917$ \\
+($N=300$) & NSGA-II & \secval{0.9364 $\pm$ 0.0032} & \secval{0.0472 $\pm$ 0.0026} & \secval{0.0053 $\pm$ 0.0005} & $172.3$ & \bestval{4.03} & \bestval{0.9833} \\
+ & NSGA-III & \bestval{0.9400 $\pm$ 0.0038} & \bestval{0.0405 $\pm$ 0.0026} & $0.0055 \pm 0.0010$ & $192.3$ & \secval{4.33} & \secval{0.8667} \\
+ & MOSA & $0.8705 \pm 0.0073$ & $0.0946 \pm 0.0066$ & \bestval{0.0052 $\pm$ 0.0008} & $125.5$ & $7.44$ & $1.0000$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{fig_p2_metrics_boxplot.png}
+\caption{Multi-scale MOEA and MOSA performance across $10$ independent seeds per scale: (a) Hypervolume Ratio relative to $PF^*$; (b) Inverted-Reference Slide GD alongside Vanilla NSGA-II ablation baseline on $N=30$.}
+\label{fig:p2_scaling}
+\end{figure}
+
+\subsection{Post-Pareto Pruning with \texorpdfstring{$K$}{K}-Means and Sensitivity}
+$50\text{ to }190$ Pareto candidates overwhelm operational managers in banks and lending institutions. We prune the normalized \texttt{N30\_main} $PF^*$ using $K$-Means clustering across $k \in \{2,3,4,5\}$ validated by average Silhouette width via post-Pareto clustering~\cite{sharma2022}. 
+
+Average Silhouette width peaks decisively at \textbf{$k^* = 4$ ($\text{Sil} = 0.6623$)}, outperforming $k=2$ ($0.6340$), $k=3$ ($0.6219$), and $k=5$ ($0.6403$). Table~\ref{tab:p2_tiers} and Figure~\ref{fig:p2_kmeans}a summarize the four operating tiers, partitioning zero-budget digital outreach (Tier~1), external agency pre-retainer optimization (Tier~2), balanced litigation aligned with $B_{\max}=\text{THB~}150\text{k}$ (Tier~3), and full legal capacity expansion (Tier~4).
+
+\begin{table}[!ht]
+\centering
+\caption{Post-Pareto $K$-Means medoid tiers ($k^*=4$, $\text{Sil}=0.6623$) distilled from \texttt{N30\_main} $PF^*$.}
+\label{tab:p2_tiers}
+\scriptsize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccccc@{}}
+\toprule
+\textbf{Executive Tier} & \textbf{Cluster Size} & \textbf{Cost $f_2$ (THB)} & \textbf{Gross $f_1$ (THB)} & \textbf{Net (THB)} & \textbf{Channel Mix (None / SMS / Call / Field / Ag / Leg)} \\
+\midrule
+T1: Digital Light & $6$ & $625$ & $355{,}738$ & $355{,}113$ & $5\;/\;25\;/\;0\;/\;0\;/\;0\;/\;0$ \\
+T2: Agency-Lean Hybrid & $15$ & $9{,}350$ & $1{,}061{,}704$ & $858{,}610$ & $2\;/\;6\;/\;12\;/\;0\;/\;10\;/\;0$ \\
+T3: Balanced Litigation & $15$ & $109{,}886$ & $1{,}249{,}315$ & $1{,}017{,}025$ & $1\;/\;4\;/\;10\;/\;5\;/\;7\;/\;3$ \\
+T4: Full Legal Sweep & $14$ & $188{,}879$ & $1{,}374{,}457$ & $1{,}152{,}721$ & $0\;/\;1\;/\;14\;/\;5\;/\;2\;/\;8$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Figure~\ref{fig:p2_kmeans}b compares LP dual shadow-price predictions against exact re-solved $+1$-step MILP perturbations around the Phase~I \texttt{N30\_main} optimum ($Z^* = \text{THB~}1{,}099{,}661$):
+\begin{itemize}
+    \item \textbf{Budget $B_{\max}$ ($+\text{THB~}1{,}000$):} Exact MILP net gain jumps \textbf{$+\text{THB~}5{,}304.32$} (more than $4\times$ the continuous LP dual prediction of $+\text{THB~}1{,}277.08$) because integer channel thresholds unlock an indivisible discrete step shift, exceeding the $\text{THB~}1{,}000$ capital cost.
+    \item \textbf{Field Visit Slots $V$ ($+1\text{ visit}$) \& Hard Cap $M$ ($+1\text{ acct}$):} Yield exact gains of \textbf{$+\text{THB~}9{,}282.62$} (vs. $\text{THB~}1{,}800$ direct unit cost) and \textbf{$+\text{THB~}7{,}049.31$} ($\text{THB~}0$ direct cost, matching LP dual $\text{THB~}7{,}113.45$), confirming both expansions are strongly ROI-positive.
+    \item \textbf{Call Hours $H$ ($+0.75\text{ h}$):} Yields $\text{THB~}0.00$ exact MILP and LP gain against $\text{THB~}350$ direct cost, verifying non-expansion.
+\end{itemize}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{fig_p2_kmeans_sensitivity.png}
+\caption{(a) Post-Pareto $K$-Means tiers ($k^*=4$, $\text{Sil}=0.6623$) with medoids T1 to T4; (b) Continuous LP shadow price vs. exact $+1$-step MILP sensitivity verification on \texttt{N30\_main}.}
+\label{fig:p2_kmeans}
+\end{figure}
+
+%\subsection{Unified Final Verification Ledger}
+%Table~\ref{tab:verify_final} certifies all Phase~II solvers, ablations, and references verified via \texttt{src/verify\_bib.py}.
+%
+%\begin{table}[!ht]
+%\centering
+%\caption{Phase II analytical, computational, and bibliographic verification ledger.}
+%\label{tab:verify_final}
+%\footnotesize
+%\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llc@{}}
+%\toprule
+%\textbf{Check} & \textbf{Evidence / Artifact} & \textbf{Outcome} \\
+%\midrule
+%Vectorized Evaluator Parity & $200/200$ random solutions match \texttt{Instance.evaluate} ($<10^{-8}$) & \passmark \\
+%Exact $PF^*$ Anchoring & Dense $\varepsilon$-MILP ($50 / 55 / 61$ pts across $N=30 / 100 / 300$) & \passmark \\
+%Zero-Violation Guarantee & $100/100$ seeded MOEA / MOSA / Vanilla runs at $100.0\%$ feasibility & \passmark \\
+%Non-Convex WSM Failure & Skips $21/50$ exact points ($\text{THB~}18{,}575 \to 180{,}527$, $\text{HR}=0.9439$) & \passmark \\
+%Operator Ablation & Enhanced vs. Vanilla NSGA-II ($N=30$): $10\times$ lower GD, $p=0.00195$ & \passmark \\
+%Paired MOEA Wilcoxon ($n=30$) & NSGA-II/III vs. MOSA: $p=1.86\times 10^{-9}$; GD NSGA-III vs. II: $p=0.00256$ & \passmark \\
+%Deterministic Bib Check & \texttt{src/verify\_bib.py}: $9/9$ DOIs/URLs resolved cleanly ($0$ fail, $0$ warn) & \passmark \\
+%\bottomrule
+%\end{tabular*}
+%\end{table}
+
+\nocite{taha2017,highs2018,scipy2020,sklearn2011,lendingclub,thaidebtact}
+\newpage
+\section*{References}
+{\scriptsize
+\setlength{\columnsep}{16pt}
+\begin{multicols}{2}
+\interlinepenalty=10000
+\renewcommand{\section}[2]{}
+\setlength{\itemsep}{1.5pt}
+\setlength{\parskip}{0pt}
+\bibliographystyle{unsrturl}
+\bibliography{ref}
+\end{multicols}
+}
+
+\end{document}

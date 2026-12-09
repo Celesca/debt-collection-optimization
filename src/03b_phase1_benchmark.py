@@ -193,123 +193,121 @@ def run_instance(label: str, df: pd.DataFrame, cfg: dict, bb_nodes: int) -> dict
 
 
 def make_figures(results: dict, ablation: dict):
-    """Generate clean, publication-grade Phase I diagnostic figures."""
-    plt.rcParams.update({
-        "font.size": 9.5,
-        "axes.spines.top": False,
-        "axes.spines.right": False,
-        "axes.grid": True,
-        "grid.alpha": 0.25,
-    })
+    """Generate clean, publication-grade Phase I diagnostic figures in Clear Sans."""
+    from plot_style import PALETTE, apply_clear_sans_style
+
+    apply_clear_sans_style()
 
     keys = ["N30_main", "N100_prop", "N300_prop"]
     labels = ["N = 30", "N = 100", "N = 300"]
     x = np.arange(len(keys))
 
     # Figure 1: Optimality Gap (%) Scaling + LP Integrality Gap
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.2, 3.6))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.8, 3.7))
     greedy_gaps = [results[k]["greedy"]["gap_pct"] for k in keys]
     ga_gaps = [results[k]["ga_stats"]["gap_mean_pct"] for k in keys]
     sa_gaps = [results[k]["sa_stats"]["gap_mean_pct"] for k in keys]
     lp_gaps = [results[k]["lp_relaxation"]["integrality_gap_pct"] for k in keys]
 
-    w = 0.24
-    ax1.bar(x - w, greedy_gaps, width=w, color="#8c8c8c", label="Greedy")
-    ax1.bar(x, ga_gaps, width=w, color="#2a6f97", label="GA (mean, 3 seeds)")
-    ax1.bar(x + w, sa_gaps, width=w, color="#c97b2a", label="SA (mean, 3 seeds)")
+    w = 0.25
+    ax1.bar(x - w, greedy_gaps, width=w, color=PALETTE["slate"], edgecolor="white", lw=0.6, label="Greedy")
+    ax1.bar(x, ga_gaps, width=w, color=PALETTE["navy"], edgecolor="white", lw=0.6, label="GA (mean, 3 seeds)")
+    ax1.bar(x + w, sa_gaps, width=w, color=PALETTE["amber"], edgecolor="white", lw=0.6, label="SA (mean, 3 seeds)")
     ax1.set_xticks(x); ax1.set_xticklabels(labels)
     ax1.set_ylim(0, 26.5)
     ax1.set_ylabel("Optimality Gap vs. HiGHS MILP (%)")
-    ax1.set_title("Solution Quality Gap Across Portfolio Scale")
-    ax1.legend(frameon=False, fontsize=8, loc="upper left", ncol=2)
+    ax1.set_title("(a) Solution Quality Gap Across Portfolio Scale")
+    ax1.legend(loc="upper left", ncol=2)
     for i, v in enumerate(greedy_gaps):
-        ax1.text(x[i] - w, v + 0.45, f"{v:.1f}%", ha="center", fontsize=7.5)
+        ax1.text(x[i] - w, v + 0.45, f"{v:.1f}%", ha="center", fontsize=7.8, fontweight="bold", color=PALETTE["dark"])
     for i, v in enumerate(ga_gaps):
-        ax1.text(x[i], v + 0.45, f"{v:.2f}%", ha="center", fontsize=7.5)
+        ax1.text(x[i], v + 0.45, f"{v:.2f}%", ha="center", fontsize=7.8, fontweight="bold", color=PALETTE["navy"])
     for i, v in enumerate(sa_gaps):
-        ax1.text(x[i] + w + 0.03, v + 0.45, f"{v:.2f}%", ha="center", fontsize=7.5)
+        ax1.text(x[i] + w + 0.03, v + 0.45, f"{v:.2f}%", ha="center", fontsize=7.8, fontweight="bold", color="#9A3412")
 
-    ax2.plot([0, 1, 2], lp_gaps, "o-", color="#1b4332", lw=2, ms=6)
+    ax2.plot([0, 1, 2], lp_gaps, "o-", color=PALETTE["teal"], lw=2.2, ms=7, mfc="white", mew=2.0)
+    ax2.fill_between([0, 1, 2], 0, lp_gaps, color=PALETTE["teal"], alpha=0.08)
     ax2.set_xticks([0, 1, 2]); ax2.set_xticklabels(labels)
     ax2.set_xlim(-0.35, 2.35)
     ax2.set_ylim(0, max(lp_gaps) * 1.25)
     ax2.set_ylabel("Root LP Integrality Gap (%)")
-    ax2.set_title("LP Relaxation Tightness (Disaggregated Linking)")
-    offsets = [(0.14, 0.04), (0.05, 0.11), (-0.05, 0.11)]
+    ax2.set_title("(b) LP Relaxation Tightness (Disaggregated Linking)")
+    offsets = [(0.16, 0.05), (0.08, 0.12), (-0.08, 0.12)]
     for i, v in enumerate(lp_gaps):
         dx, dy = offsets[i]
-        ax2.text(i + dx, v + dy, f"{v:.3f}%", ha="center", fontsize=8,
-                 bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.8))
+        ax2.text(i + dx, v + dy, f"{v:.3f}%", ha="center", fontsize=8.2, fontweight="bold", color=PALETTE["teal"],
+                 bbox=dict(boxstyle="round,pad=0.18", fc="white", ec="#CBD5E1", alpha=0.95))
     fig.tight_layout()
-    fig.savefig(ROOT / "docs" / "fig_p1_scaling_gap.png", dpi=200)
+    fig.savefig(ROOT / "docs" / "fig_p1_scaling_gap.png")
     plt.close(fig)
 
     # Figure 2: Wall-Clock CPU Time Comparison Across N
-    fig, ax = plt.subplots(figsize=(7.0, 3.6))
+    fig, ax = plt.subplots(figsize=(7.6, 3.7))
     t_milp = [results[k]["exact_milp"]["time"] for k in keys]
     t_dp = [results[k]["dp_relaxation"]["time"] for k in keys]
     t_greedy = [results[k]["greedy"]["time"] for k in keys]
     t_ga = [results[k]["ga_stats"]["mean_time_s"] for k in keys]
     t_sa = [results[k]["sa_stats"]["mean_time_s"] for k in keys]
 
-    ax.plot(labels, t_milp, "o-", color="#1d3557", lw=2, label="HiGHS MILP (Exact)")
-    ax.plot(labels, t_dp, "d--", color="#457b9d", lw=1.6, label="DP Relaxation (Budget-Only)")
-    ax.plot(labels, t_ga, "s-", color="#2a6f97", lw=2, label="Genetic Algorithm (mean)")
-    ax.plot(labels, t_sa, "^-", color="#c97b2a", lw=2, label="Simulated Annealing (mean)")
-    ax.plot(labels, t_greedy, "x:", color="#b5179e", lw=2, ms=7, label="Greedy Upgrade Scan O(N^2 K)")
+    ax.plot(labels, t_milp, "o-", color=PALETTE["dark"], lw=2.2, ms=6, label="HiGHS MILP (Exact)")
+    ax.plot(labels, t_dp, "d--", color=PALETTE["teal"], lw=1.8, ms=6, label="DP Relaxation (Budget-Only)")
+    ax.plot(labels, t_ga, "s-", color=PALETTE["blue"], lw=2.1, ms=5.5, label="Genetic Algorithm (mean)")
+    ax.plot(labels, t_sa, "^-", color=PALETTE["amber"], lw=2.1, ms=6, label="Simulated Annealing (mean)")
+    ax.plot(labels, t_greedy, "X:", color=PALETTE["crimson"], lw=2.1, ms=7, label=r"Greedy Upgrade Scan $\mathcal{O}(N^2 K)$")
     ax.set_ylabel("Wall-Clock Runtime (seconds)")
     ax.set_title("Algorithmic Runtime Scaling (Regime 1: Proportional Capacities)")
-    ax.legend(frameon=False, fontsize=8.5, ncol=2)
+    ax.legend(ncol=2, loc="upper left")
     fig.tight_layout()
-    fig.savefig(ROOT / "docs" / "fig_p1_scaling_time.png", dpi=200)
+    fig.savefig(ROOT / "docs" / "fig_p1_scaling_time.png")
     plt.close(fig)
 
     # Figure 3: Convergence Trajectories (N=30 with T0 ablation & N=300)
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.4, 3.6))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.8, 3.7))
     z30 = results["N30_main"]["exact_milp"]["objective"]
     ga_h30 = results["N30_main"]["ga_runs"][0]["history"]
     sa_h30 = results["N30_main"]["sa_runs"][0]["history"]
     sa_low = ablation["T0_20k_runs"][0]["history"]
-    ax1.plot(np.linspace(0, 100, len(ga_h30)), np.array(ga_h30) / 1e6, color="#2a6f97", label="GA (seed 0)")
-    ax1.plot(np.linspace(0, 100, len(sa_h30)), np.array(sa_h30) / 1e6, color="#c97b2a", label="SA T0=1e6 (seed 0)")
-    ax1.plot(np.linspace(0, 100, len(sa_low)), np.array(sa_low) / 1e6, color="#d62828", ls="--", label="SA T0=2e4 (trapped y=0)")
-    ax1.axhline(z30 / 1e6, color="k", ls=":", lw=1, label=f"MILP Z* = {z30/1e6:.2f}M")
+    ax1.plot(np.linspace(0, 100, len(ga_h30)), np.array(ga_h30) / 1e6, color=PALETTE["blue"], lw=1.8, label="GA (seed 0)")
+    ax1.plot(np.linspace(0, 100, len(sa_h30)), np.array(sa_h30) / 1e6, color=PALETTE["amber"], lw=1.8, label=r"SA $T_0=10^6$ (seed 0)")
+    ax1.plot(np.linspace(0, 100, len(sa_low)), np.array(sa_low) / 1e6, color=PALETTE["crimson"], ls="--", lw=1.7, label=r"SA $T_0=2\times 10^4$ (trapped $y=0$)")
+    ax1.axhline(z30 / 1e6, color=PALETTE["dark"], ls=":", lw=1.3, label=f"MILP Z* = {z30/1e6:.2f}M")
     ax1.set_xlabel("Search Progress (%)"); ax1.set_ylabel("Penalised Objective (Million THB)")
-    ax1.set_title("N = 30 Convergence & Fixed-Charge Escape")
+    ax1.set_title("(a) N = 30 Convergence & Fixed-Charge Escape")
     ax1.set_ylim(z30 * 0.72 / 1e6, z30 * 1.03 / 1e6)
-    ax1.legend(frameon=False, fontsize=7.8)
+    ax1.legend(loc="lower right", fontsize=7.8)
 
     z300 = results["N300_prop"]["exact_milp"]["objective"]
     ga_h300 = results["N300_prop"]["ga_runs"][0]["history"]
     sa_h300 = results["N300_prop"]["sa_runs"][0]["history"]
-    ax2.plot(np.linspace(0, 100, len(ga_h300)), np.array(ga_h300) / 1e6, color="#2a6f97", label="GA (seed 0)")
-    ax2.plot(np.linspace(0, 100, len(sa_h300)), np.array(sa_h300) / 1e6, color="#c97b2a", label="SA T0=1e6 (seed 0)")
-    ax2.axhline(z300 / 1e6, color="k", ls=":", lw=1, label=f"MILP Z* = {z300/1e6:.2f}M")
+    ax2.plot(np.linspace(0, 100, len(ga_h300)), np.array(ga_h300) / 1e6, color=PALETTE["blue"], lw=1.8, label="GA (seed 0)")
+    ax2.plot(np.linspace(0, 100, len(sa_h300)), np.array(sa_h300) / 1e6, color=PALETTE["amber"], lw=1.8, label=r"SA $T_0=10^6$ (seed 0)")
+    ax2.axhline(z300 / 1e6, color=PALETTE["dark"], ls=":", lw=1.3, label=f"MILP Z* = {z300/1e6:.2f}M")
     ax2.set_xlabel("Search Progress (%)"); ax2.set_ylabel("Penalised Objective (Million THB)")
-    ax2.set_title("N = 300 Convergence (Proportional Caps)")
+    ax2.set_title("(b) N = 300 Convergence (Proportional Caps)")
     ax2.set_ylim(z300 * 0.72 / 1e6, z300 * 1.03 / 1e6)
-    ax2.legend(frameon=False, fontsize=7.8)
+    ax2.legend(loc="lower right", fontsize=7.8)
     fig.tight_layout()
-    fig.savefig(ROOT / "docs" / "fig_p1_convergence_ablation.png", dpi=200)
+    fig.savefig(ROOT / "docs" / "fig_p1_convergence_ablation.png")
     plt.close(fig)
 
     # Figure 4: Optimal Strategy Allocation Share (%) across Scales & Regimes
-    fig, ax = plt.subplots(figsize=(7.6, 3.8))
+    fig, ax = plt.subplots(figsize=(8.4, 3.8))
     comp_keys = ["N30_main", "N30_unseenB", "N100_prop", "N300_prop", "N100_frozen", "N300_frozen"]
     comp_names = ["N=30 Main", "N=30 Unseen B", "N=100 Prop.", "N=300 Prop.", "N=100 Frozen", "N=300 Frozen"]
-    cols = ["#bfbfbf", "#9ecae1", "#2a6f97", "#f2b880", "#c97b2a", "#7a2e0e"]
+    cols = ["#CBD5E1", "#93C5FD", PALETTE["blue"], "#FCD34D", PALETTE["amber"], PALETTE["crimson"]]
     left = np.zeros(len(comp_keys))
     for k_idx in range(K):
         skey = STRATEGIES[k_idx]["key"]
         pcts = np.array([100.0 * results[ck]["exact_milp"]["mix"][skey] / results[ck]["dimensions"]["accounts"] for ck in comp_keys])
-        ax.barh(comp_names, pcts, left=left, color=cols[k_idx], label=skey)
+        ax.barh(comp_names, pcts, left=left, color=cols[k_idx], edgecolor="white", lw=0.6, label=skey)
         left += pcts
     ax.invert_yaxis()
+    ax.set_xlim(0, 100)
     ax.set_xlabel("Share of Portfolio Accounts (%)")
-    ax.set_title("Optimal Strategy Mix Across Cohort Scale and Capacity Regime", pad=28)
-    ax.legend(ncol=6, frameon=False, fontsize=8.2, loc="lower center", bbox_to_anchor=(0.5, 1.01))
+    ax.set_title("Optimal Strategy Mix Across Cohort Scale and Capacity Regime", pad=30)
+    ax.legend(ncol=6, frameon=True, facecolor="white", edgecolor="#E2E8F0", fontsize=8.0, loc="lower center", bbox_to_anchor=(0.5, 1.01))
     fig.tight_layout()
-    fig.savefig(ROOT / "docs" / "fig_p1_strategy_mix_scales.png", dpi=200)
+    fig.savefig(ROOT / "docs" / "fig_p1_strategy_mix_scales.png")
     plt.close(fig)
 
 
