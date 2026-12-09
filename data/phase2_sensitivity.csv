@@ -1,0 +1,5 @@
+resource,label,step,lp_shadow_per_unit,lp_predicted_step_gain,milp_exact_step_gain,marginal_cost,worth_expanding
+budget,"Budget B_max (+1,000 THB)",1000.0,1.2770801348547711,1277.0801348547711,5304.315500000026,1000.0,True
+call_hours,Call hours H (+0.75 h = 1 call),0.75,0.0,0.0,0.0,350.0,False
+field_slots,Field visits V (+1 visit),1.0,7686.554470435674,7686.554470435674,9282.617500000168,1800.0,True
+hard_cap,Hard-collection cap M (+1 acct),1.0,7113.448645746887,7113.448645746887,7049.307500000112,0.0,True
