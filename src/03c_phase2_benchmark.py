@@ -326,12 +326,14 @@ def main():
 
 
 def generate_figures(bench: dict, df_seeds: pd.DataFrame):
-    """Render all 3 Phase II publication figures (docs/fig_p2_*.png)."""
+    """Render all 3 Phase II publication figures in Clear Sans (docs/fig_p2_*.png)."""
+    from plot_style import PALETTE, apply_clear_sans_style
+
     res_n30 = bench["n30"]
-    plt.rcParams.update({"font.size": 9.5, "axes.spines.top": False, "axes.spines.right": False})
+    apply_clear_sans_style()
 
     # Fig 1: WSM Ablation + Solver Overlay (N30_main)
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.5, 4.0))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.6, 4.1))
     eps_pts = res_n30["exact_pf"]["points"]
     eps_c = [p["cost"] / 1e3 for p in eps_pts]
     eps_g = [p["gross"] / 1e6 for p in eps_pts]
@@ -339,23 +341,23 @@ def generate_figures(bench: dict, df_seeds: pd.DataFrame):
     wsm_c = [p["cost"] / 1e3 for p in wsm_pts]
     wsm_g = [p["gross"] / 1e6 for p in wsm_pts]
 
-    ax1.plot(eps_c, eps_g, "k-o", ms=3.5, lw=1.4, label=rf"Exact $\varepsilon$-Constraint PF* ({len(eps_pts)} pts)")
-    ax1.scatter(wsm_c, wsm_g, color="#d62728", marker="s", s=34, zorder=5, label=f"Weighted Sum MILP ({len(wsm_pts)} pts)")
+    ax1.plot(eps_c, eps_g, "o-", color=PALETTE["dark"], ms=3.5, lw=1.6, label=rf"Exact $\varepsilon$-Constraint PF* ({len(eps_pts)} pts)")
+    ax1.scatter(wsm_c, wsm_g, color=PALETTE["crimson"], edgecolor="white", lw=0.5, marker="s", s=40, zorder=5, label=f"Weighted Sum MILP ({len(wsm_pts)} pts)")
     jl = res_n30["wsm_ablation"]["jump_low_cost"] / 1e3
     jh = res_n30["wsm_ablation"]["jump_high_cost"] / 1e3
-    ax1.axvspan(jl, jh, color="#d62728", alpha=0.10, label=f"WSM Blind Spot ({res_n30['wsm_ablation']['skipped_pf_count']} PF* pts missed)")
-    ax1.axvline(150.0, color="#1f77b4", ls="--", lw=1.2, label="Phase I Budget (150k THB)")
+    ax1.axvspan(jl, jh, color=PALETTE["crimson"], alpha=0.09, label=f"WSM Blind Spot ({res_n30['wsm_ablation']['skipped_pf_count']} PF* pts missed)")
+    ax1.axvline(150.0, color=PALETTE["blue"], ls="--", lw=1.4, label="Phase I Budget (150k THB)")
     ax1.set_title("(a) Ablation 1: Weighted Sum Misses Retainer Region")
-    ax1.set_xlabel("Out-of-Pocket Cost + Retainer $f_2$ (thousand THB)")
-    ax1.set_ylabel("Expected Gross Recovery $f_1$ (million THB)")
-    ax1.legend(frameon=False, fontsize=8, loc="lower right")
+    ax1.set_xlabel(r"Out-of-Pocket Cost + Retainer $f_2$ (thousand THB)")
+    ax1.set_ylabel(r"Expected Gross Recovery $f_1$ (million THB)")
+    ax1.legend(loc="lower right")
 
-    ax2.plot(eps_c, eps_g, "k-", lw=1.8, alpha=0.85, label="Exact PF* (MILP)", zorder=3)
+    ax2.plot(eps_c, eps_g, "-", color=PALETTE["dark"], lw=2.0, alpha=0.85, label="Exact PF* (MILP)", zorder=3)
     styles = [
-        ("NSGA-II (Vanilla)", "#7f7f7f", "^", 24, 0.75),
-        ("MOSA", "#ff7f0e", "d", 24, 0.85),
-        ("NSGA-II", "#1f77b4", "o", 22, 0.85),
-        ("NSGA-III", "#2ca02c", "x", 26, 0.90),
+        ("NSGA-II (Vanilla)", PALETTE["slate"], "^", 28, 0.78),
+        ("MOSA", PALETTE["amber"], "d", 28, 0.88),
+        ("NSGA-II", PALETTE["blue"], "o", 26, 0.88),
+        ("NSGA-III", PALETTE["teal"], "x", 30, 0.94),
     ]
     for mname, col, mk, sz, alp in styles:
         mf = res_n30["median_fronts"][mname]
@@ -363,69 +365,68 @@ def generate_figures(bench: dict, df_seeds: pd.DataFrame):
         ax2.scatter(np.array(mf["cost"]) / 1e3, np.array(mf["gross"]) / 1e6,
                     color=col, marker=mk, s=sz, alpha=alp, label=f"{mname} (HR={hr_m:.3f})", zorder=4)
     ax2.set_title("(b) Ablation 2 & MOEA Frontier (N=30, Median Seed)")
-    ax2.set_xlabel("Out-of-Pocket Cost + Retainer $f_2$ (thousand THB)")
-    ax2.set_ylabel("Expected Gross Recovery $f_1$ (million THB)")
-    ax2.legend(frameon=False, fontsize=8, loc="lower right")
+    ax2.set_xlabel(r"Out-of-Pocket Cost + Retainer $f_2$ (thousand THB)")
+    ax2.set_ylabel(r"Expected Gross Recovery $f_1$ (million THB)")
+    ax2.legend(loc="lower right")
     fig.tight_layout()
-    fig.savefig(DOCS_DIR / "fig_p2_pareto_ablations.png", dpi=220)
+    fig.savefig(DOCS_DIR / "fig_p2_pareto_ablations.png")
     plt.close(fig)
 
-    # Fig 2: Scaling Boxplot HR and GD across 10 seeds
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.5, 3.8))
+    # Fig 2: Scaling Barplots HR and GD across 10 seeds
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.6, 3.9))
     cohorts = [("N30_main", "N=30"), ("N100_prop", "N=100"), ("N300_prop", "N=300")]
-    solvers = [("NSGA-II", "#1f77b4"), ("NSGA-III", "#2ca02c"), ("MOSA", "#ff7f0e")]
+    solvers = [("NSGA-II", PALETTE["blue"]), ("NSGA-III", PALETTE["teal"]), ("MOSA", PALETTE["amber"])]
     x_pos = np.arange(len(cohorts))
     width = 0.25
     for idx_s, (sname, col) in enumerate(solvers):
         means = [df_seeds[(df_seeds["cohort"] == c) & (df_seeds["method"] == sname)]["hr"].mean() for c, _ in cohorts]
         stds = [df_seeds[(df_seeds["cohort"] == c) & (df_seeds["method"] == sname)]["hr"].std(ddof=1) for c, _ in cohorts]
-        ax1.bar(x_pos + (idx_s - 1) * width, means, width, yerr=stds, capsize=3, color=col, alpha=0.88, label=sname)
+        ax1.bar(x_pos + (idx_s - 1) * width, means, width, yerr=stds, capsize=3, color=col, edgecolor="white", lw=0.6, alpha=0.92, label=sname)
     ax1.set_xticks(x_pos)
     ax1.set_xticklabels([lbl for _, lbl in cohorts])
     ax1.set_ylim(0.75, 1.03)
-    ax1.axhline(1.0, color="k", ls=":", lw=1.0, label="Exact PF* (HR=1.0)")
+    ax1.axhline(1.0, color=PALETTE["dark"], ls=":", lw=1.2, label="Exact PF* (HR=1.0)")
     ax1.set_ylabel("Normalized Hypervolume Ratio (HR)")
-    ax1.set_title("(a) Hypervolume Ratio Scaling (10 Seeds, Mean ± SD)")
-    ax1.legend(frameon=False, fontsize=8, loc="lower left")
+    ax1.set_title(r"(a) Hypervolume Ratio Scaling (10 Seeds, Mean $\pm$ SD)")
+    ax1.legend(loc="lower left")
 
     for idx_s, (sname, col) in enumerate(solvers):
         means = [df_seeds[(df_seeds["cohort"] == c) & (df_seeds["method"] == sname)]["gd_slide"].mean() for c, _ in cohorts]
         stds = [df_seeds[(df_seeds["cohort"] == c) & (df_seeds["method"] == sname)]["gd_slide"].std(ddof=1) for c, _ in cohorts]
-        ax2.bar(x_pos + (idx_s - 1) * width, means, width, yerr=stds, capsize=3, color=col, alpha=0.88, label=sname)
+        ax2.bar(x_pos + (idx_s - 1) * width, means, width, yerr=stds, capsize=3, color=col, edgecolor="white", lw=0.6, alpha=0.92, label=sname)
     v_gd = df_seeds[(df_seeds["cohort"] == "N30_main") & (df_seeds["method"] == "NSGA-II (Vanilla)")]["gd_slide"].mean()
-    ax2.scatter([0], [v_gd], color="#7f7f7f", marker="^", s=70, zorder=6, label=f"NSGA-II Vanilla N30 ({v_gd:.3f})")
+    ax2.scatter([0], [v_gd], color=PALETTE["slate"], edgecolor="white", lw=0.6, marker="^", s=85, zorder=6, label=f"NSGA-II Vanilla N30 ({v_gd:.3f})")
     ax2.set_xticks(x_pos)
     ax2.set_xticklabels([lbl for _, lbl in cohorts])
     ax2.set_ylabel("Slide GD / IGD (Lower = Better)")
-    ax2.set_title("(b) Proximity & Distribution Error Across Portfolio Scale")
-    ax2.legend(frameon=False, fontsize=8, loc="upper left")
+    ax2.set_title("(b) Proximity Error Across Portfolio Scale")
+    ax2.legend(loc="upper left")
     fig.tight_layout()
-    fig.savefig(DOCS_DIR / "fig_p2_metrics_boxplot.png", dpi=220)
+    fig.savefig(DOCS_DIR / "fig_p2_metrics_boxplot.png")
     plt.close(fig)
 
     # Fig 3: Post-Pareto K-means + Sensitivity Value vs Cost
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.5, 3.8))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.6, 3.9))
     km4 = res_n30["kmeans_k4"]
     lbls4 = np.array(km4["labels"])
     reps_sorted = sorted(km4["representatives"], key=lambda r: r["cost"])
-    # Map raw cluster id (1..4) -> sorted tier index (0..3) by ascending cost
     orig_to_tier = {r["cluster"] - 1: t_idx for t_idx, r in enumerate(reps_sorted)}
-    cols4 = ["#9467bd", "#2ca02c", "#ff7f0e", "#1f77b4"]
+    cols4 = [PALETTE["violet"], PALETTE["teal"], PALETTE["amber"], PALETTE["navy"]]
     tier_names = ["T1 Digital", "T2 Agency", "T3 Balanced", "T4 Full Legal"]
-    offsets = [(10, -4), (10, -4), (-12, -16), (-18, -16)]
+    offsets = [(11, -3), (11, -4), (-10, -16), (-18, -16)]
     for raw_idx, t_idx in sorted(orig_to_tier.items(), key=lambda kv: kv[1]):
         mask = lbls4 == raw_idx
-        ax1.scatter(np.array(eps_c)[mask], np.array(eps_g)[mask], color=cols4[t_idx], s=32, label=tier_names[t_idx])
+        ax1.scatter(np.array(eps_c)[mask], np.array(eps_g)[mask], color=cols4[t_idx], edgecolor="white", lw=0.4, s=42, label=tier_names[t_idx])
     for t_idx, r in enumerate(reps_sorted):
-        ax1.scatter([r["cost"] / 1e3], [r["gross"] / 1e6], color="gold", edgecolor="k", marker="*", s=165, zorder=6)
+        ax1.scatter([r["cost"] / 1e3], [r["gross"] / 1e6], color="#FACC15", edgecolor=PALETTE["dark"], lw=1.0, marker="*", s=185, zorder=6)
         ax1.annotate(f"T{t_idx+1} ({r['cost']/1e3:.1f}k)" if r["cost"] < 5000 else f"T{t_idx+1} ({r['cost']/1e3:.0f}k)",
                      (r["cost"] / 1e3, r["gross"] / 1e6),
-                     textcoords="offset points", xytext=offsets[t_idx], fontsize=8, fontweight="bold")
+                     textcoords="offset points", xytext=offsets[t_idx], fontsize=8.0, fontweight="bold", color=PALETTE["dark"])
     best_k = res_n30["kmeans_opt"]["best_k"]
     ax1.set_title(f"(a) Post-Pareto K-Means Tiers (k*={best_k}, sil={km4['silhouette']:.3f})")
-    ax1.set_xlabel("Collection Cost $f_2$ (thousand THB)")
-    ax1.set_ylabel("Gross Recovery $f_1$ (million THB)")
-    ax1.legend(frameon=False, fontsize=8, loc="lower right")
+    ax1.set_xlabel(r"Collection Cost $f_2$ (thousand THB)")
+    ax1.set_ylabel(r"Gross Recovery $f_1$ (million THB)")
+    ax1.legend(loc="lower right")
 
     sens = res_n30["sensitivity"]
     labels_s = ["Budget\n(+1,000)", "Call Hr\n(+0.75h)", "Field Visit\n(+1 slot)", "Hard Cap\n(+1 acct)"]
@@ -433,16 +434,16 @@ def generate_figures(bench: dict, df_seeds: pd.DataFrame):
     lp_g = [r["lp_predicted_step_gain"] for r in sens]
     mc_g = [r["marginal_cost"] for r in sens]
     xs = np.arange(len(sens))
-    ax2.bar(xs - 0.2, milp_g, 0.26, color="#1f77b4", label="Exact MILP Gain (THB)")
-    ax2.bar(xs + 0.06, lp_g, 0.26, color="#aec7e8", label="LP Dual Prediction")
-    ax2.bar(xs + 0.32, mc_g, 0.22, color="#d62728", alpha=0.8, label="Direct Unit Cost (THB)")
-    ax2.set_xticks(xs + 0.06)
-    ax2.set_xticklabels(labels_s, fontsize=8)
+    ax2.bar(xs - 0.22, milp_g, 0.26, color=PALETTE["navy"], edgecolor="white", lw=0.6, label="Exact MILP Gain (THB)")
+    ax2.bar(xs + 0.04, lp_g, 0.26, color=PALETTE["light_blue"], edgecolor="white", lw=0.6, label="LP Dual Prediction")
+    ax2.bar(xs + 0.30, mc_g, 0.22, color=PALETTE["crimson"], edgecolor="white", lw=0.6, alpha=0.88, label="Direct Unit Cost (THB)")
+    ax2.set_xticks(xs + 0.04)
+    ax2.set_xticklabels(labels_s, fontsize=8.2)
     ax2.set_ylabel("Marginal Net Gain per +1 Step (THB)")
     ax2.set_title("(b) Shadow-Price vs. Exact +1 Resource Sensitivity (N=30)")
-    ax2.legend(frameon=False, fontsize=8, loc="upper left")
+    ax2.legend(loc="upper left")
     fig.tight_layout()
-    fig.savefig(DOCS_DIR / "fig_p2_kmeans_sensitivity.png", dpi=220)
+    fig.savefig(DOCS_DIR / "fig_p2_kmeans_sensitivity.png")
     plt.close(fig)
 
 
