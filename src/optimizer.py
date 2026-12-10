@@ -263,11 +263,9 @@ def dp_budget(inst, unit=100):
                 feasible_full=inst.violation(a) == 0, **inst.evaluate(a))
 
 
-def greedy(inst):
-    """Start every account at its cheapest allowed strategy, then repeatedly apply the
-    single upgrade with the best marginal value per baht that keeps all constraints."""
-    t = time.perf_counter()
-    a = np.array([int(np.flatnonzero(inst.allowed[i])[np.argmin(inst.C[i, inst.allowed[i]])]) for i in range(inst.n)])
+def _greedy_climb(inst, a):
+    """Repeatedly apply the single upgrade with the best marginal value per baht
+    that keeps all constraints."""
     while True:
         cur = inst.evaluate(a)["objective"]
         best = None
@@ -292,6 +290,27 @@ def greedy(inst):
         a[best[1]] = best[2]
         if inst.evaluate(a)["objective"] <= cur:
             break
+    return a
+
+
+def greedy(inst):
+    """Greedy value/cost heuristic, run twice and keep the better feasible plan:
+    (1) without the law firm, and (2) with the law firm opened as one bundle move
+    (retainer F plus the L best legal cases), because a single legal case can never
+    satisfy the minimum-case rule on its own."""
+    t = time.perf_counter()
+    start = np.array([int(np.flatnonzero(inst.allowed[i])[np.argmin(inst.C[i, inst.allowed[i]])]) for i in range(inst.n)])
+    plans = [_greedy_climb(inst, start.copy())]
+    L = inst.cfg["legal_min_cases"]
+    eligible = np.flatnonzero(inst.allowed[:, LEGAL])
+    if len(eligible) >= L:
+        dv = inst.W[eligible, LEGAL] - inst.W[eligible, start[eligible]]
+        dc = inst.C[eligible, LEGAL] - inst.C[eligible, start[eligible]]
+        bundle = start.copy()
+        bundle[eligible[np.argsort(-dv / np.maximum(dc, 1.0))[:L]]] = LEGAL
+        if inst.violation(bundle) == 0:
+            plans.append(_greedy_climb(inst, bundle))
+    a = max(plans, key=lambda p: inst.evaluate(p)["objective"])
     return dict(method="Greedy (value/cost ratio)", assign=a, time=time.perf_counter() - t, **inst.evaluate(a))
 
 

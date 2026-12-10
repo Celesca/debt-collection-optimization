@@ -354,9 +354,7 @@ function shadowPrices(I) {
 }
 
 // ------------------------------------------------------------- greedy / GA / SA
-function greedy(I) {
-  const t = performance.now();
-  const a = I.allowed.map((row, i) => allowedList(I, i).reduce((b, k) => I.C[i][k] < I.C[i][b] ? k : b, allowedList(I, i)[0]));
+function greedyClimb(I, a) {
   for (;;) {
     let best = null;
     const hasLegal = a.includes(LEGAL);
@@ -370,8 +368,25 @@ function greedy(I) {
       const ratio = dv / Math.max(I.C[i][k] - I.C[i][a[i]], 1);
       if (!best || ratio > best[0]) best = [ratio, i, k];
     }
-    if (!best) break;
+    if (!best) return a;
     a[best[1]] = best[2];
+  }
+}
+// run without the law firm, and with it opened as one bundle (retainer + L best cases); keep the better
+function greedy(I) {
+  const t = performance.now();
+  const start = I.allowed.map((row, i) => allowedList(I, i).reduce((b, k) => I.C[i][k] < I.C[i][b] ? k : b, allowedList(I, i)[0]));
+  let a = greedyClimb(I, start.slice());
+  const L = I.cfg.legal_min_cases;
+  const score = i => (I.W[i][LEGAL] - I.W[i][start[i]]) / Math.max(I.C[i][LEGAL] - I.C[i][start[i]], 1);
+  const eligible = start.map((_, i) => i).filter(i => I.allowed[i][LEGAL]);
+  if (eligible.length >= L) {
+    const bundle = start.slice();
+    eligible.sort((x, y) => score(y) - score(x)).slice(0, L).forEach(i => bundle[i] = LEGAL);
+    if (violation(I, bundle) === 0) {
+      const b = greedyClimb(I, bundle);
+      if (evaluate(I, b).objective > evaluate(I, a).objective) a = b;
+    }
   }
   return { method: "Greedy (value / cost)", a, ms: performance.now() - t };
 }
