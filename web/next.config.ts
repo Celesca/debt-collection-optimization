@@ -13,6 +13,7 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/solve": ["./node_modules/highs/build/highs.wasm"],
     "/api/pareto": ["./node_modules/highs/build/highs.wasm"],
+    "/api/moo": ["./node_modules/highs/build/highs.wasm"],
   },
 };
 

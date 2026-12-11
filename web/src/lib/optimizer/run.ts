@@ -6,9 +6,10 @@ import {
   type AccountPriority, type Config, DEFAULT_CONFIG, type Evaluation, type Instance, STRATEGIES, type Strategy,
   buildInstance, evaluate, searchSpaceLog10, violation,
 } from "./model";
-import type { MethodResult, ParetoPoint, ParetoResponse, RunInput, RunResponse } from "./types";
+import { type MooPlan, epsilonGrid, moea, mosa, ndFilter } from "./moo";
+import type { MethodResult, MooInput, MooMethod, MooPlanOut, MooResponse, ParetoPoint, ParetoResponse, RunInput, RunResponse } from "./types";
 
-export type Emit = (stage: string, p: number) => void | Promise<void>;
+export type Emit = (stage: string, p: number, front?: [number, number][]) => void | Promise<void>;
 
 const num = (v: unknown, lo: number, hi: number, fallback: number) => {
   const x = Number(v);
@@ -120,4 +121,77 @@ export async function runPareto(input: RunInput, emit: Emit, points = 21): Promi
     .filter((p, i) => !pts.slice(0, i).some((q) => Math.abs(q.cost - p.cost) < 1 && Math.abs(q.gross - p.gross) < 1))
     .sort((a, b) => a.cost - b.cost);
   return { points: uniq, totalMs: performance.now() - t0 };
+}
+
+// ============================================================ Phase II (multi-objective)
+const MOO_METHODS: MooMethod[] = ["exact", "wsm", "nsga2_plain", "nsga2", "nsga3", "mosa"];
+
+/** Validate a /api/moo body. Same cfg/strategies as /api/solve plus { method, settings, ref }. */
+export function parseMooInput(body: unknown): MooInput {
+  const base = parseInput(body);
+  const b = (body ?? {}) as { method?: string; settings?: Partial<MooInput["settings"]>; ref?: unknown };
+  const s = b.settings ?? {};
+  const ref = Array.isArray(b.ref)
+    ? (b.ref as unknown[]).filter((p): p is [number, number] => Array.isArray(p) && p.length === 2 && p.every((x) => Number.isFinite(Number(x))))
+        .slice(0, 2000).map(([c, g]) => [Number(c), Number(g)] as [number, number])
+    : [];
+  return {
+    cfg: base.cfg, strategies: base.strategies,
+    method: MOO_METHODS.includes(b.method as MooMethod) ? (b.method as MooMethod) : "exact",
+    settings: {
+      seed: Math.round(num(s.seed, 0, 1e6, 0)),
+      pop: Math.round(num(s.pop, 10, 200, 80)),
+      gens: Math.round(num(s.gens, 5, 400, base.cfg.n > 30 ? 150 : 120)),
+      iters: Math.round(num(s.iters, 1000, 100_000, base.cfg.n > 30 ? 36_000 : 32_000)),
+      grid: s.grid === "quick" ? "quick" : "full",
+      weights: Math.round(num(s.weights, 5, 101, 51)),
+    },
+    ref,
+  };
+}
+
+const out = (front: MooPlan[]): MooPlanOut[] => front.map((p) => ({ cost: p.cost, gross: p.gross, net: p.net, legal: p.legal, assign: p.assign }));
+const pairs = (front: MooPlan[]): [number, number][] => front.map((p) => [Math.round(p.cost), Math.round(p.gross)]);
+
+/** Run ONE Phase II method (the browser calls the route once per method, so each request stays short).
+ *  Phase II scores true THB values: priorities π_k and w_i are switched off. */
+export async function runMoo(input: MooInput, emit: Emit): Promise<MooResponse> {
+  const t0 = performance.now(), st = input.settings;
+  const I = buildInstance({ ...input.cfg, account_priority: "none" }, input.strategies.map((s) => ({ ...s, priority: 1 })));
+  const label: Record<MooMethod, string> = {
+    exact: "Exact ε-constraint", wsm: "Weighted sum", nsga2_plain: "NSGA-II plain", nsga2: "NSGA-II", nsga3: "NSGA-III", mosa: "MOSA",
+  };
+  const step = (frac: number, front: MooPlan[]) => emit(`${label[input.method]}… ${Math.round(frac * 100)}%`, frac, pairs(front));
+  let front: MooPlan[], solves: number | undefined;
+  if (input.method === "exact") {
+    const grid = epsilonGrid(I, st.grid), sols: number[][] = [];
+    for (let j = 0; j < grid.length; j++) {
+      try { sols.push((await solveExact(I, { objective: "R", budget: grid[j], timeLimit: 10 })).assign); } catch { /* infeasible ε */ }
+      if (j % 3 === 2 || j === grid.length - 1) await step((j + 1) / grid.length, ndFilter(I, sols, grid.at(-1)! + 1));
+    }
+    front = ndFilter(I, sols, grid.at(-1)! + 1);
+    solves = grid.length;
+  } else if (input.method === "wsm") {
+    if (input.ref.length < 2) throw new Error("The weighted sum needs the exact front first (ref).");
+    const cs = input.ref.map((p) => p[0]), gs = input.ref.map((p) => p[1]);
+    const gSpan = Math.max(Math.max(...gs) - Math.min(...gs), 1), cSpan = Math.max(Math.max(...cs) - Math.min(...cs), 1);
+    const sols: number[][] = [];
+    for (let j = 0; j < st.weights; j++) {
+      // maximise w·f1/span1 − (1−w)·f2/span2, no budget row; scaled by 1e6 so LP-text rounding is harmless
+      const w = j / (st.weights - 1), wg = (1e6 * w) / gSpan, wc = (1e6 * (1 - w)) / cSpan;
+      try {
+        sols.push((await solveExact(I, { objective: (i, k) => wg * I.R[i][k] - wc * I.C[i][k], yCoef: -wc * I.cfg.legal_retainer, budget: null, timeLimit: 10 })).assign);
+      } catch { /* skip */ }
+      if (j % 5 === 4 || j === st.weights - 1) await step((j + 1) / st.weights, ndFilter(I, sols));
+    }
+    front = ndFilter(I, sols);
+  } else if (input.method === "mosa") {
+    front = await mosa(I, { iters: st.iters, T0: 0.25, alpha: 0.99982, cap: 120, seed: st.seed }, step);
+  } else {
+    front = await moea(I, {
+      variant: input.method === "nsga3" ? "III" : "II", specialized: input.method !== "nsga2_plain",
+      pop: st.pop, gens: st.gens, nRefs: 25, seed: st.seed,
+    }, step);
+  }
+  return { method: input.method, front: out(front), ms: performance.now() - t0, solves, n: I.n };
 }

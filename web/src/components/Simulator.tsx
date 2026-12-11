@@ -1,15 +1,16 @@
 "use client";
 import type { ChartConfiguration } from "chart.js";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import { postStream } from "@/lib/client-stream";
-import { int, kThb, ms, pct, sColor, thb } from "@/lib/format";
+import { kThb, ms, pct, sColor, thb } from "@/lib/format";
 import { GA_DEFAULTS, type GAParams, SA_DEFAULTS, type SAParams } from "@/lib/optimizer/heuristics";
 import {
   type AccountPriority, type Config, DEFAULT_CONFIG, PRESETS, STRATEGIES, type Strategy, TH_NAMES, buildInstance, searchSpaceLog10,
 } from "@/lib/optimizer/model";
-import type { ParetoResponse, RunResponse } from "@/lib/optimizer/types";
+import type { RunResponse } from "@/lib/optimizer/types";
 import modelReport from "@/data/model_report.json";
 import { DataTable } from "./DataTable";
+import { MooControls, MooResults, useMoo } from "./MultiObjective";
 import { ChartCanvas, type ThemeColors } from "./LineChart";
 
 const NUM_FIELDS: { id: keyof Config; label: React.ReactNode; step: number; hint?: string }[] = [
@@ -36,7 +37,10 @@ export function Simulator() {
   const [progress, setProgress] = useState(0);
   const [status, setStatus] = useState<React.ReactNode>("Solvers run on the server. Press Run optimization.");
   const [run, setRun] = useState<RunResponse | null>(null);
-  const [pareto, setPareto] = useState<ParetoResponse | null>(null);
+  // the tab lives in the URL hash (#mo = Phase II) so it can be linked and the back button works
+  const mode = useSyncExternalStore(subscribeHash, () => (location.hash.startsWith("#mo") ? "mo" : "so"), () => "so" as const);
+  const switchMode = (m: "so" | "mo") => { location.hash = m === "mo" ? "mo" : "so"; };
+  const moo = useMoo(cfg, strategies);
 
   const facts = useMemo(() => {
     const I = buildInstance(cfg, strategies);
@@ -59,16 +63,6 @@ export function Simulator() {
       setStatus(<span className="bad">{(e as Error).message}</span>);
     } finally { setBusy(false); }
   }
-  async function onPareto() {
-    setBusy(true); setProgress(0.01); setStatus("Pareto front: solving ε-constraint MILPs on the server…");
-    try {
-      const r = await postStream<ParetoResponse>("/api/pareto", body(), (stage, p) => { setStatus(stage); setProgress(p); });
-      setPareto(r); setProgress(1);
-      setStatus(<><span className="ok">Pareto front:</span> {r.points.length} non-dominated points in {ms(r.totalMs)}.</>);
-    } catch (e) {
-      setStatus(<span className="bad">{(e as Error).message}</span>);
-    } finally { setBusy(false); }
-  }
   function onReset() {
     const f = fresh();
     setCfg(f.cfg); setStrategies(f.strategies); setGa(f.ga); setSa(f.sa);
@@ -82,7 +76,7 @@ export function Simulator() {
       <header className="pagehead">
         <div>
           <h1>Debt Collection Strategy Optimizer</h1>
-          <p>Assign one collection strategy per delinquent account to maximise expected net recovery (THB), subject to budget, staff and policy limits. Exact MILP vs Greedy vs GA vs SA — all solved live on the server.</p>
+          <p>Assign one collection strategy per delinquent account, subject to budget, staff and policy limits. Phase I finds the best plan for one budget (Exact MILP vs Greedy vs GA vs SA); Phase II maps the whole recovery-vs-cost trade-off (ε-constraint vs NSGA-II, NSGA-III, MOSA). Everything is solved live on the server.</p>
         </div>
         <div className="facts">
           <div>Accounts<b>{facts.n}</b></div>
@@ -92,6 +86,11 @@ export function Simulator() {
           <div>Model AUC<b>{modelReport.classifier_auc}</b></div>
         </div>
       </header>
+
+      <nav className="tabs modetabs">
+        <button className={mode === "so" ? "active" : ""} onClick={() => switchMode("so")}><b>Phase I · Single-objective</b><span>Best plan for one budget</span></button>
+        <button className={mode === "mo" ? "active" : ""} onClick={() => switchMode("mo")}><b>Phase II · Multi-objective</b><span>Recovery vs cost trade-off</span></button>
+      </nav>
 
       <main className="layout">
         <aside className="controls">
@@ -103,9 +102,11 @@ export function Simulator() {
                 <input type="number" id={f.id} step={f.step} value={cfg[f.id] as number}
                   onChange={(ev) => setCfg((c) => ({ ...c, [f.id]: +ev.target.value }))} />
                 {f.hint && <small>{f.hint}</small>}
+                {f.id === "n" && <small><button className="link" onClick={() => setCfg((c) => scaleLimits(c))}>Scale limits to N</button> (report setting for N = 100 / 300)</small>}
+                {f.id === "budget" && mode === "mo" && <small>Phase II sweeps the budget itself (ε-constraint), so this cap is not used there.</small>}
               </div>
             ))}
-            <div className="field">
+            {mode === "so" && <div className="field">
               <label htmlFor="account_priority">Account priority w<sub>i</sub></label>
               <select id="account_priority" value={cfg.account_priority}
                 onChange={(ev) => setCfg((c) => ({ ...c, account_priority: ev.target.value as AccountPriority }))}>
@@ -114,16 +115,16 @@ export function Simulator() {
                 <option value="dpd">Older delinquency first</option>
                 <option value="grade">Riskier grade first</option>
               </select>
-            </div>
+            </div>}
           </div>
 
           <div className="card">
-            <h2>Strategies &amp; priority π<sub>k</sub></h2>
-            <div className="presets btns" style={{ margin: "0 0 8px" }}>
+            <h2>{mode === "so" ? <>Strategies &amp; priority π<sub>k</sub></> : "Strategies"}</h2>
+            {mode === "so" && <div className="presets btns" style={{ margin: "0 0 8px" }}>
               <button onClick={() => setStrategies((ss) => ss.map((s, k) => ({ ...s, priority: PRESETS.default[k] })))}>Neutral</button>
               <button onClick={() => setStrategies((ss) => ss.map((s, k) => ({ ...s, priority: PRESETS.friendly[k] })))}>Customer-friendly</button>
               <button onClick={() => setStrategies((ss) => ss.map((s, k) => ({ ...s, priority: PRESETS.aggressive[k] })))}>Aggressive recovery</button>
-            </div>
+            </div>}
             {strategies.map((s, k) => (
               <div className="strat" key={s.key}>
                 <div className="strat-head">
@@ -138,17 +139,21 @@ export function Simulator() {
                   <label>Cost ฿<input type="number" step={25} value={s.cost} onChange={(ev) => setStrat(k, { cost: +ev.target.value })} /></label>
                   <label>Comm.<input type="number" step={0.05} value={s.commission} onChange={(ev) => setStrat(k, { commission: +ev.target.value })} /></label>
                 </div>
-                <div className="strat-pri">
+                {mode === "so" && <div className="strat-pri">
                   <span>Priority π</span>
                   <input type="range" min={0.5} max={1.5} step={0.05} value={s.priority} onChange={(ev) => setStrat(k, { priority: +ev.target.value })} />
                   <span className="mono">{s.priority.toFixed(2)}</span>
-                </div>
+                </div>}
               </div>
             ))}
-            <p className="note">Lift multiplies the ML base recovery rate ρ<sub>i</sub>. Priority π<sub>k</sub> &gt; 1 favours a strategy in the objective; reported THB figures always use the true values.</p>
+            {mode === "so"
+              ? <p className="note">Lift multiplies the ML base recovery rate ρ<sub>i</sub>. Priority π<sub>k</sub> &gt; 1 favours a strategy in the objective; reported THB figures always use the true values.</p>
+              : <p className="note">Phase II scores plans on true THB values: priorities π<sub>k</sub> and w<sub>i</sub> are not used.</p>}
           </div>
 
-          <div className="card">
+          {mode === "mo" && <MooControls moo={moo} />}
+
+          {mode === "so" && <div className="card">
             <details>
               <summary>Meta-heuristic parameters</summary>
               <h3 style={{ marginTop: 8 }}>Genetic Algorithm</h3>
@@ -164,19 +169,23 @@ export function Simulator() {
               <ParamField label="Seed" value={sa.seed} step={1} onChange={(v) => setSa({ ...sa, seed: v })} />
               <p className="note">Flip move + 30% swap move · penalty ρ = 100,000 per unit violation. Try T₀ = 20,000 to reproduce the Phase I ablation (SA gets stuck without the law firm).</p>
             </details>
-          </div>
+          </div>}
 
-          <div className="card">
+          {mode === "so" && <div className="card">
             <div className="btns" style={{ marginTop: 0 }}>
               <button className="primary" onClick={onRun} disabled={busy}>Run optimization</button>
-              <button onClick={onPareto} disabled={busy}>Pareto front</button>
               <button onClick={onReset} disabled={busy}>Reset</button>
             </div>
             <div className="progress"><i style={{ width: `${(progress * 100).toFixed(0)}%` }} /></div>
             <div className="status">{status}</div>
-          </div>
+          </div>}
+          {mode === "mo" && <div className="btns"><button onClick={onReset} disabled={moo.busy}>Reset inputs</button></div>}
         </aside>
 
+        {mode === "mo" ? (
+          <MooResults moo={moo} cfg={cfg} strategies={strategies}
+            phase1={e && run && run.instance.n === cfg.n ? { cost: e.cost, gross: e.gross } : undefined} />
+        ) : (
         <section className="stack">
           <div className="kpis">
             {e && run ? (
@@ -220,17 +229,11 @@ export function Simulator() {
             </div>
           </div>
 
-          <div className="grid2">
-            <div className="card">
-              <h2>Meta-heuristic convergence</h2>
-              {run ? <Convergence run={run} /> : <div className="empty">No run yet</div>}
-              <p className="note">Best penalised fitness so far. GA: one point per generation · SA: ~400 samples across the run.</p>
-            </div>
-            <div className="card">
-              <h2>Pareto front: gross recovery vs cost</h2>
-              {pareto ? <ParetoChart pareto={pareto} curCost={e?.cost} curGross={e?.gross} /> : <div className="empty">Press <b>Pareto front</b>.</div>}
-              <p className="note">Multi-objective: max f<sub>1</sub> (gross recovery), min f<sub>2</sub> (cost) via ε-constraint — max f<sub>1</sub> s.t. f<sub>2</sub> ≤ ε, all other constraints kept.</p>
-            </div>
+          <div className="card">
+            <h2>Meta-heuristic convergence</h2>
+            {run ? <Convergence run={run} /> : <div className="empty">No run yet</div>}
+            <p className="note">Best penalised fitness so far. GA: one point per generation · SA: ~400 samples across the run.
+              For the whole recovery-vs-cost trade-off, open the <button className="link" onClick={() => switchMode("mo")}>Phase II · Multi-objective</button> tab.</p>
           </div>
 
           <div className="card">
@@ -251,9 +254,22 @@ export function Simulator() {
             ) : <div className="empty">No solution yet</div>}
           </div>
         </section>
+        )}
       </main>
     </>
   );
+}
+
+function subscribeHash(on: () => void) {
+  window.addEventListener("hashchange", on);
+  return () => window.removeEventListener("hashchange", on);
+}
+
+/** Report scaling of the limits for N = 100 / 300 (src/03c_phase2_benchmark.py make_cfg). */
+function scaleLimits(c: Config): Config {
+  const s = c.n / 30, d = DEFAULT_CONFIG;
+  return { ...c, budget: Math.round(d.budget * s * 100) / 100, call_hours: Math.round(d.call_hours * s * 1e4) / 1e4,
+    field_slots: Math.round(d.field_slots * s), hard_cap: Math.round(d.hard_cap * s) };
 }
 
 function ParamField({ label, value, step, onChange }: { label: string; value: number; step: number; onChange: (v: number) => void }) {
@@ -335,27 +351,5 @@ function Convergence({ run }: { run: RunResponse }) {
       },
     };
   }, [run]);
-  return <ChartCanvas build={build} />;
-}
-
-function ParetoChart({ pareto, curCost, curGross }: { pareto: ParetoResponse; curCost?: number; curGross?: number }) {
-  const build = useCallback((t: ThemeColors): ChartConfiguration => ({
-    type: "line",
-    data: {
-      datasets: [
-        { label: "Pareto front (gross)", data: pareto.points.map((p) => ({ x: p.cost, y: p.gross })), borderColor: t.s[2], backgroundColor: t.s[2], pointRadius: 3 },
-        { label: "Net at that point", data: pareto.points.map((p) => ({ x: p.cost, y: p.net })), borderColor: t.s[4], backgroundColor: t.s[4], borderDash: [5, 3], pointRadius: 2 },
-        ...(curCost !== undefined && curGross !== undefined ? [{ label: "Current solution", data: [{ x: curCost, y: curGross }], type: "scatter" as const, backgroundColor: t.ink, pointRadius: 6, pointStyle: "rectRot" as const }] : []),
-      ],
-    },
-    options: {
-      maintainAspectRatio: false, animation: false, parsing: false,
-      scales: {
-        x: { type: "linear", title: { display: true, text: "f₂ cost (฿)" }, ticks: { callback: (v) => int(+v / 1000) + "k" } },
-        y: { title: { display: true, text: "฿" }, ticks: { callback: (v) => int(+v / 1000) + "k" } },
-      },
-      plugins: { legend: { labels: { boxWidth: 12 } }, tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${thb(c.parsed.y ?? 0)} @ cost ${thb(c.parsed.x ?? 0)}` } } },
-    },
-  }), [pareto, curCost, curGross]);
   return <ChartCanvas build={build} />;
 }
