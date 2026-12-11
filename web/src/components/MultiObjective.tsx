@@ -6,7 +6,7 @@ import { useCallback, useMemo, useState } from "react";
 import { postStream } from "@/lib/client-stream";
 import { css, kThb, ms, sColor, thb } from "@/lib/format";
 import { type Config, K, STRATEGIES, type Strategy, buildInstance } from "@/lib/optimizer/model";
-import { type FrontPoint, blindSpot, frontMetrics, kmeansTiers } from "@/lib/optimizer/moo-metrics";
+import { type FrontPoint, type Tiers, blindSpot, frontMetrics, kmeansTiers } from "@/lib/optimizer/moo-metrics";
 import type { MooMethod, MooPlanOut, MooResponse, MooSettings } from "@/lib/optimizer/types";
 import phase2 from "@/data/phase2_summary.json";
 import { DataTable } from "./DataTable";
@@ -226,7 +226,12 @@ export function MooResults({ moo, cfg, strategies, phase1 }: { moo: Moo; cfg: Co
         <h2>Pick a plan from the menu</h2>
         {result && derived?.tiers && derived.tierSource ? (
           <>
-            <div className="tiers">
+            <p className="note" style={{ marginTop: 0 }}>K-means groups the {result.fronts[derived.tierSource]!.length} {derived.tierSource === "exact" ? "exact" : "best"} plans
+              into tiers of similar cost and recovery, so you choose between a few kinds of plan instead of {result.fronts[derived.tierSource]!.length} points.</p>
+            <TierChart front={result.fronts[derived.tierSource]!} tiers={derived.tiers} sel={sel?.mid === derived.tierSource ? sel.i : null}
+              onPick={(i) => setSel({ mid: derived.tierSource!, i })} />
+            <Silhouette tiers={derived.tiers} />
+            <div className="tiers" style={{ marginTop: 14 }}>
               {derived.tiers.reps.map((rep, j) => {
                 const p = result.fronts[derived.tierSource!]![rep.index];
                 const mix = mixOf(p.assign);
@@ -235,13 +240,12 @@ export function MooResults({ moo, cfg, strategies, phase1 }: { moo: Moo; cfg: Co
                 const active = sel?.mid === derived.tierSource && derived.tiers!.labels[sel.i] === derived.tiers!.labels[rep.index];
                 return (
                   <button key={j} className={active ? "tier sel" : "tier"} onClick={() => setSel({ mid: derived.tierSource!, i: rep.index })}>
-                    <span>Tier {j + 1} · {rep.size} plans</span><b>{money(p.gross)}</b><em>for {thb(p.cost)}</em><em>{top}</em>
+                    <span><span className="dot" style={{ background: tierColor(j) }} />Tier {j + 1} · {rep.size} plans</span><b>{money(p.gross)}</b><em>for {thb(p.cost)}</em><em>{top}</em>
                   </button>
                 );
               })}
             </div>
-            <p className="note">K-means groups the {result.fronts[derived.tierSource]!.length} {derived.tierSource === "exact" ? "exact" : "best"} plans into {derived.tiers.k} tiers
-              (silhouette {derived.tiers.silhouette.toFixed(2)}). Click a tier, a point on the chart, or drag the slider.</p>
+            <p className="note">Each card shows the tier’s most typical plan (closest to its k-means centre). Click a tier, a point on either chart, or drag the slider.</p>
           </>
         ) : <div className="empty">Run the comparison to get the plan menu.</div>}
         {plans && plan && sel && (
@@ -267,6 +271,79 @@ export function MooResults({ moo, cfg, strategies, phase1 }: { moo: Moo; cfg: Co
         <ReportTable />
       </div>
     </section>
+  );
+}
+
+// ------------------------------------------------------------ k-means tiers
+const tierColor = (j: number) => `var(--t${(j % 5) + 1})`;
+
+/** Front coloured by k-means tier; the typical plan of each tier is labelled T1…Tk. */
+function TierChart({ front, tiers, sel, onPick }: { front: MooPlanOut[]; tiers: Tiers; sel: number | null; onPick: (i: number) => void }) {
+  const build = useCallback((t: ThemeColors): ChartConfiguration => {
+    // clusters are numbered arbitrarily; tier j = j-th representative by cost
+    const tierOf = new Map(tiers.reps.map((r, j) => [tiers.labels[r.index], j]));
+    const idx: number[][] = tiers.reps.map(() => []);
+    front.forEach((_, i) => idx[tierOf.get(tiers.labels[i]) ?? 0].push(i));
+    const surface = css("--panel");
+    const datasets: ChartConfiguration["data"]["datasets"] = idx.map((members, j) => ({
+      type: "scatter", label: `Tier ${j + 1} (${members.length})`, data: members.map((i) => ({ x: front[i].cost, y: front[i].gross })),
+      backgroundColor: css(`--t${(j % 5) + 1}`), borderColor: surface, borderWidth: 1.5, pointRadius: 5, pointHoverRadius: 7, order: 2,
+    }));
+    const reps = tiers.reps.map((r) => front[r.index]);
+    datasets.push({ type: "scatter", label: "Typical plan", data: reps.map((p) => ({ x: p.cost, y: p.gross })),
+      backgroundColor: "transparent", borderColor: t.ink, borderWidth: 2, pointRadius: 9, pointStyle: "rectRot", order: 1 });
+    if (sel !== null && front[sel]) datasets.push({ type: "scatter", label: "Selected plan", data: [{ x: front[sel].cost, y: front[sel].gross }],
+      backgroundColor: "transparent", borderColor: t.ink, borderWidth: 2, pointRadius: 12, order: 0 });
+    const labels: Plugin = {
+      id: "tierLabels",
+      afterDatasetsDraw(chart) {
+        const { ctx, scales: { x, y } } = chart;
+        ctx.save();
+        ctx.font = "600 12px sans-serif"; ctx.fillStyle = t.ink; ctx.textAlign = "left";
+        reps.forEach((p, j) => ctx.fillText(`T${j + 1}`, x.getPixelForValue(p.cost) + 12, y.getPixelForValue(p.gross) + 14));
+        ctx.restore();
+      },
+    };
+    return {
+      type: "scatter", data: { datasets }, plugins: [labels],
+      options: {
+        maintainAspectRatio: false, animation: false, parsing: false,
+        scales: {
+          x: { type: "linear", title: { display: true, text: "f₂ cost (฿)" }, ticks: { callback: (v) => money(+v) } },
+          y: { title: { display: true, text: "f₁ gross recovery (฿)" }, ticks: { callback: (v) => money(+v) } },
+        },
+        plugins: {
+          legend: { labels: { boxWidth: 10, usePointStyle: true, filter: (i) => i.text !== "Selected plan" } },
+          tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${thb(c.parsed.y ?? 0)} recovered for ${thb(c.parsed.x ?? 0)}` } },
+        },
+        onClick: (_e, els) => {
+          const hit = els.find((el) => el.datasetIndex < idx.length);
+          if (hit) onPick(idx[hit.datasetIndex][hit.index]);
+        },
+      },
+    };
+  }, [front, tiers, sel, onPick]);
+  return <ChartCanvas build={build} height={320} />;
+}
+
+/** Silhouette score for every k tried, with the chosen k highlighted. */
+function Silhouette({ tiers }: { tiers: Tiers }) {
+  return (
+    <div style={{ marginTop: 14 }}>
+      <h3>How many tiers? Silhouette score</h3>
+      <div className="sil">
+        {tiers.scores.map((s) => (
+          <div key={s.k} className={s.k === tiers.k ? "best" : ""} style={{ display: "contents" }}>
+            <span>k = {s.k}</span>
+            <div className="bar"><i style={{ width: `${Math.max(0, s.silhouette) * 100}%` }} /></div>
+            <span className="mono">{s.silhouette.toFixed(3)}{s.k === tiers.k ? " ← chosen" : ""}</span>
+          </div>
+        ))}
+      </div>
+      <p className="note">Silhouette runs from −1 to 1: near 1 means each plan sits much closer to its own tier than to the next tier.
+        K-means tries k = {tiers.scores[0]?.k}–{tiers.scores.at(-1)?.k} on the normalised (cost, recovery) points and keeps the highest score,
+        so this menu has <b>{tiers.k} tiers</b> (silhouette {tiers.silhouette.toFixed(2)}).</p>
+    </div>
   );
 }
 

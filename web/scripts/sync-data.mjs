@@ -73,6 +73,21 @@ write("phase2_summary.json", {
   },
 });
 
+// ---- Phase II, N = 30 fronts for the /data#phase2 explainer: [cost, gross, legal cases].
+const pt = (p) => [Math.round(p.cost), Math.round(p.gross), p.mix?.legal ?? 0];
+const front = (f) => f.cost.map((c, i) => [Math.round(c), Math.round(f.gross[i])]).sort((a, b) => a[0] - b[0]);
+const n30 = p2.n30;
+write("phase2_n30_fronts.json", {
+  exact: n30.exact_pf.points.map(pt).sort((a, b) => a[0] - b[0]),
+  wsm: n30.wsm_ablation.points.map(pt).sort((a, b) => a[0] - b[0]),
+  wsm_meta: {
+    skipped: n30.wsm_ablation.skipped_pf_count, total: n30.wsm_ablation.total_pf_count,
+    jump_low: n30.wsm_ablation.jump_low_cost, jump_high: n30.wsm_ablation.jump_high_cost,
+    hr: n30.wsm_ablation.metrics.hr,
+  },
+  median: { vanilla: front(n30.median_fronts["NSGA-II (Vanilla)"]), nsga2: front(n30.median_fronts["NSGA-II"]) },
+});
+
 // ---- Python code excerpts shown on /data → "Source & pipeline".
 // Each snippet = first line matching `start` through the first later line matching `end` (inclusive),
 // so the website always shows the code exactly as it is in src/.

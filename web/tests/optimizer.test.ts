@@ -86,6 +86,8 @@ describe("Phase II multi-objective (mo_optimizer.py port)", () => {
     const tiers = kmeansTiers(exact.front)!;
     expect(tiers.k).toBe(4);
     expect(tiers.silhouette).toBeCloseTo(0.662, 2);
+    expect(tiers.scores.map((x) => x.k)).toEqual([2, 3, 4, 5]);           // silhouette shown for every k tried
+    expect(Math.max(...tiers.scores.map((x) => x.silhouette))).toBe(tiers.silhouette);
     expect(exact.front[tiers.reps[1].index].cost).toBeCloseTo(9350, 0);
   });
 
@@ -104,5 +106,23 @@ describe("Phase II multi-objective (mo_optimizer.py port)", () => {
     const p = parseMooInput({ method: "nsga2", settings: { pop: 1e9, gens: 1e9, iters: 1e12, weights: 1e6 } });
     expect(p.settings).toMatchObject({ pop: 200, gens: 400, iters: 100_000, weights: 101 });
     expect(parseMooInput({ method: "rm -rf" }).method).toBe("exact");
+  });
+});
+
+describe("NSGA-II trick demos (/data#phase2)", () => {
+  it("each worked example shows what the page says it shows", async () => {
+    const { trickDemos, demoInstance } = await import("@/lib/optimizer/trick-demos");
+    const { moEval } = await import("@/lib/optimizer/moo");
+    const d = trickDemos(), I = demoInstance();
+    expect(d.start.stratified.every((p) => p.viol === 0)).toBe(true);           // trick 1: every stratified plan is valid
+    expect(d.start.random.filter((p) => p.viol === 0).length).toBeLessThan(40);  // ...while most random plans break a rule
+    expect(moEval(I, d.repair!.before).viol).toBeGreaterThan(0);                // trick 2: broken before, valid after
+    expect(moEval(I, d.repair!.after).viol).toBe(0);
+    const t = d.toggle!;                                                         // trick 3
+    expect(moEval(I, t.oneMove).viol).toBeGreaterThan(0);                        // one court case is invalid
+    expect(t.oneMoveRepaired).toEqual(t.base);                                   // repair takes it back: no progress
+    const tog = moEval(I, t.toggled);
+    expect(tog.viol).toBe(0);
+    expect(tog.legal).toBeGreaterThanOrEqual(I.cfg.legal_min_cases);             // a valid court plan in one move
   });
 });

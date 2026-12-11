@@ -132,7 +132,7 @@ export function legalToggle(I: Instance, a: number[], r: () => number): number[]
 }
 
 /** Domain operator 3: starting plans spread from the cheapest plan to heavy legal action. */
-function stratifiedInit(I: Instance, pop: number, r: () => number): number[][] {
+export function stratifiedInit(I: Instance, pop: number, r: () => number): number[][] {
   const P = [cheapest(I), I.allowed.map((row) => (row[SMS] ? SMS : CALL))];
   for (let p = 2; p < pop; p++) {
     const frac = (p - 1) / Math.max(pop - 2, 1), a = Array<number>(I.n);
