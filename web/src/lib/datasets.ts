@@ -5,6 +5,7 @@ import optimalN30 from "@/data/optimal_assignment_n30.json";
 import phase1 from "@/data/phase1_benchmark.json";
 import seedRuns from "@/data/phase1_seed_runs.json";
 import summary from "@/data/phase1_summary.json";
+import phase2 from "@/data/phase2_summary.json";
 import resultsN30 from "@/data/results_n30.json";
 
 export const DATASETS = {
@@ -15,6 +16,7 @@ export const DATASETS = {
   "phase1-summary": { data: summary, source: "data/phase1_summary_table.csv", about: "Phase I benchmark summary across 6 cohorts" },
   "phase1-seed-runs": { data: seedRuns, source: "data/phase1_seed_runs.csv", about: "Every GA/SA run (seeds 0,1,2)" },
   "phase1-benchmark": { data: phase1, source: "data/phase1_benchmark.json", about: "Full Phase I benchmark (histories thinned to 120 points)" },
+  "phase2-summary": { data: phase2, source: "data/phase2_benchmark.json", about: "Phase II 10-seed summary: HR, IGD, time per method at N=30/100/300" },
 } as const;
 
 export type DatasetName = keyof typeof DATASETS;

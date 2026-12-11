@@ -55,6 +55,24 @@ for (const r of Object.values(p1.results)) {
 for (const [k, v] of Object.entries(p1.ablation_sa_T0)) if (k.endsWith("_runs")) p1.ablation_sa_T0[k] = slimRuns(v);
 write("phase1_benchmark.json", p1);
 
+// ---- Phase II: compact 10-seed summary for the Simulator's "Report results" table.
+const p2 = json("phase2_benchmark.json");
+const keep = ["hr", "gd_slide", "time_s"];
+write("phase2_summary.json", {
+  cohorts: ["n30", "n100", "n300"].filter((k) => p2[k]).map((k) => ({
+    N: p2[k].N,
+    exact_points: p2[k].exact_pf.points.length,
+    exact_time_s: p2[k].exact_pf.time_s,
+    summary: Object.fromEntries(Object.entries(p2[k].summary).map(([m, v]) =>
+      [m, Object.fromEntries(keep.map((x) => [x, { mean: v[x].mean, std: v[x].std }]))])),
+  })),
+  wilcoxon: {
+    n2_n3_hr: p2.wilcoxon["NSGA-II vs NSGA-III (All 30 pairs)"].hr_p,
+    n2_n3_gd: p2.wilcoxon["NSGA-II vs NSGA-III (All 30 pairs)"].gd_p,
+    n2_mosa_hr: p2.wilcoxon["NSGA-II vs MOSA (All 30 pairs)"].hr_p,
+  },
+});
+
 // ---- Python code excerpts shown on /data → "Source & pipeline".
 // Each snippet = first line matching `start` through the first later line matching `end` (inclusive),
 // so the website always shows the code exactly as it is in src/.

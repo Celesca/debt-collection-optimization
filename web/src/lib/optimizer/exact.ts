@@ -29,19 +29,30 @@ async function solveLP(model: string, timeLimit: number): Promise<Solution> {
   }
 }
 
-type Objective = "W" | "R";
+/** "W" = priority-weighted net value (minus retainer), "R" = gross recovery only (f1 of the multi-objective model),
+ *  or any per-variable coefficient function (used by the weighted-sum sweep). */
+type Objective = "W" | "R" | ((i: number, k: number) => number);
+export interface ModelOptions {
+  relax?: boolean;
+  objective?: Objective;
+  /** right-hand side of the budget row; null drops the budget constraint */
+  budget?: number | null;
+  /** objective coefficient of y (default: -F for "W", 0 otherwise) */
+  yCoef?: number;
+}
 
-/** CPLEX-LP text for the model. objective "W" = priority-weighted net value (minus retainer),
- *  "R" = gross recovery only (f1 of the multi-objective model). */
-export function lpModel(I: Instance, { relax = false, objective = "W" as Objective, budget = I.cfg.budget } = {}) {
+/** CPLEX-LP text for the model. */
+export function lpModel(I: Instance, { relax = false, objective = "W", budget = I.cfg.budget, yCoef }: ModelOptions = {}) {
   const c = I.cfg, vars: string[] = [];
   const term = (v: number, x: string) => `${v < 0 ? "-" : "+"} ${Math.abs(v).toFixed(4)} ${x}`;
+  const coef = typeof objective === "function" ? objective : (i: number, k: number) => I[objective][i][k];
   const obj: string[] = [], rows: string[] = [];
   for (let i = 0; i < I.n; i++) for (const k of I.allowedList[i]) {
     vars.push(`x${i}_${k}`);
-    obj.push(term(I[objective][i][k], `x${i}_${k}`));
+    obj.push(term(coef(i, k), `x${i}_${k}`));
   }
-  if (objective === "W") obj.push(term(-c.legal_retainer, "y"));
+  const yc = yCoef ?? (objective === "W" ? -c.legal_retainer : 0);
+  if (yc) obj.push(term(yc, "y"));
   for (let i = 0; i < I.n; i++) rows.push(` assign_${i}: ` + I.allowedList[i].map((k) => `+ 1 x${i}_${k}`).join(" ") + " = 1");
   const sum = (pred: (k: number) => boolean, coef: (i: number, k: number) => number) => {
     const t: string[] = [];
@@ -51,9 +62,11 @@ export function lpModel(I: Instance, { relax = false, objective = "W" as Objecti
     }
     return t;
   };
-  const budgetT = sum(() => true, (i, k) => I.C[i][k]);
-  budgetT.push(term(c.legal_retainer, "y"));
-  rows.push(` budget: ${budgetT.join("\n ")} <= ${budget}`);
+  if (budget !== null) {
+    const budgetT = sum(() => true, (i, k) => I.C[i][k]);
+    budgetT.push(term(c.legal_retainer, "y"));
+    rows.push(` budget: ${budgetT.join("\n ")} <= ${budget}`);
+  }
   const callT = sum((k) => k === CALL, (_i, k) => I.hours[k]);
   if (callT.length) rows.push(` call_hours: ${callT.join("\n ")} <= ${c.call_hours}`);
   const fieldT = sum((k) => k === FIELD, () => 1);
@@ -82,11 +95,11 @@ function readAssignment(I: Instance, sol: Solution): number[] {
 
 export interface ExactResult { method: string; assign: number[]; ms: number; status: string }
 
-export async function solveExact(I: Instance, opts: { objective?: Objective; budget?: number; timeLimit?: number } = {}): Promise<ExactResult> {
+export async function solveExact(I: Instance, opts: ModelOptions & { timeLimit?: number } = {}): Promise<ExactResult> {
   const t = performance.now();
   const sol = await solveLP(lpModel(I, opts), opts.timeLimit ?? 30);
   const ms = performance.now() - t;
-  if (!/Optimal|Time limit/i.test(sol.Status)) throw new Error("HiGHS status: " + sol.Status);
+  if (!/Optimal|Time limit/i.test(sol.Status) || !sol.Columns) throw new Error("HiGHS status: " + sol.Status);
   return { method: "Exact MILP (HiGHS)", assign: readAssignment(I, sol), ms, status: sol.Status };
 }
 

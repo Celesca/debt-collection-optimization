@@ -5,7 +5,8 @@ import summary from "@/data/phase1_summary.json";
 import { lpRelaxation, solveExact } from "@/lib/optimizer/exact";
 import { greedy } from "@/lib/optimizer/heuristics";
 import { DEFAULT_CONFIG, STRATEGIES, buildInstance, evaluate, violation } from "@/lib/optimizer/model";
-import { parseInput, runOptimization, runPareto } from "@/lib/optimizer/run";
+import { blindSpot, frontMetrics, kmeansTiers } from "@/lib/optimizer/moo-metrics";
+import { parseInput, parseMooInput, runMoo, runOptimization, runPareto } from "@/lib/optimizer/run";
 
 const n30 = () => buildInstance(DEFAULT_CONFIG, STRATEGIES);
 
@@ -25,11 +26,12 @@ describe("model + exact solver match optimizer.py", () => {
     expect(lp.bound).toBeCloseTo(results.lp.bound, 0);
   });
 
-  it("greedy reproduces the Python greedy value (law firm never opened)", () => {
+  it("greedy treats the law firm as one bundle move and lands within 1% of the optimum", () => {
     const I = n30();
-    const e = evaluate(I, greedy(I).assign);
-    expect(e.objective).toBeCloseTo(results.greedy.objective, 2);
-    expect(e.y).toBe(0);
+    const a = greedy(I).assign, e = evaluate(I, a);
+    expect(violation(I, a)).toBe(0);
+    expect(e.objective).toBeGreaterThan(results.greedy.objective); // old greedy: 15.6% gap, law firm never opened
+    expect(1 - e.objective / results.exact.objective).toBeLessThan(0.01);
   });
 
   it.each([
@@ -67,5 +69,40 @@ describe("full run", () => {
     expect(p.cfg.n).toBe(300);
     expect(p.ga.pop).toBe(300);
     expect(p.sa.iters).toBe(200_000);
+  });
+});
+
+describe("Phase II multi-objective (mo_optimizer.py port)", () => {
+  const mooRun = (method: string, ref: [number, number][] = []) =>
+    runMoo(parseMooInput({ method, ref, settings: { seed: 0 } }), () => {});
+
+  it("exact ε-front, weighted-sum blind spot and K-means tiers match the report at N=30", async () => {
+    const exact = await mooRun("exact");
+    expect(exact.front.length).toBe(50);                       // report: 50 PF* points
+    for (let i = 1; i < exact.front.length; i++) expect(exact.front[i].gross).toBeGreaterThan(exact.front[i - 1].gross);
+    const wsm = await mooRun("wsm", exact.front.map((p) => [p.cost, p.gross]));
+    const blind = blindSpot(wsm.front, exact.front)!;
+    expect(blind.missed).toBe(21);                             // report: weighted sum misses 21 of 50
+    const tiers = kmeansTiers(exact.front)!;
+    expect(tiers.k).toBe(4);
+    expect(tiers.silhouette).toBeCloseTo(0.662, 2);
+    expect(exact.front[tiers.reps[1].index].cost).toBeCloseTo(9350, 0);
+  });
+
+  it("NSGA-II with the domain operators beats plain NSGA-II and every plan is feasible", async () => {
+    const exact = await mooRun("exact", []);
+    const ref = exact.front;
+    const plain = await mooRun("nsga2_plain"), tuned = await mooRun("nsga2"), n3 = await mooRun("nsga3"), sa = await mooRun("mosa");
+    const hr = (f: typeof ref) => frontMetrics(f, ref).hr;
+    expect(hr(tuned.front)).toBeGreaterThan(0.99);
+    expect(hr(n3.front)).toBeGreaterThan(0.98);
+    expect(hr(sa.front)).toBeGreaterThan(0.95);
+    expect(hr(plain.front)).toBeLessThan(hr(tuned.front));
+  });
+
+  it("parseMooInput clamps the search budget", () => {
+    const p = parseMooInput({ method: "nsga2", settings: { pop: 1e9, gens: 1e9, iters: 1e12, weights: 1e6 } });
+    expect(p.settings).toMatchObject({ pop: 200, gens: 400, iters: 100_000, weights: 101 });
+    expect(parseMooInput({ method: "rm -rf" }).method).toBe("exact");
   });
 });

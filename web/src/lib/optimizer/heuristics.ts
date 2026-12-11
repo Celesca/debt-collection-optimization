@@ -1,5 +1,5 @@
 // Greedy, Genetic Algorithm and Simulated Annealing. Same operators and defaults as src/optimizer.py.
-import { CALL, type Instance, LEGAL, SMS, penalised, violation } from "./model";
+import { CALL, type Instance, LEGAL, SMS, evaluate, penalised, violation } from "./model";
 
 export type Progress = (p: number) => void | Promise<void>;
 
@@ -26,11 +26,9 @@ export const yieldToLoop = () => new Promise<void>((res) => setImmediate(res));
 
 const cheapSeed = (I: Instance): number[] => I.allowed.map((row) => (row[SMS] ? SMS : CALL));
 
-/** Start at the cheapest allowed strategy, then repeatedly apply the feasible single upgrade
- *  with the best marginal value per baht. Never opens the law firm (retainer + min cases). */
-export function greedy(I: Instance): HeuristicResult {
-  const t = performance.now();
-  const a = I.allowedList.map((ks, i) => ks.reduce((b, k) => (I.C[i][k] < I.C[i][b] ? k : b), ks[0]));
+/** Repeatedly apply the feasible single upgrade with the best marginal value per baht.
+ *  A single move never opens the law firm (it needs the retainer plus L cases at once). */
+function greedyClimb(I: Instance, a: number[]): number[] {
   for (;;) {
     let best: [number, number, number] | null = null;
     const hasLegal = a.includes(LEGAL);
@@ -48,8 +46,27 @@ export function greedy(I: Instance): HeuristicResult {
         if (!best || ratio > best[0]) best = [ratio, i, k];
       }
     }
-    if (!best) break;
+    if (!best) return a;
     a[best[1]] = best[2];
+  }
+}
+
+/** Greedy (same as optimizer.py greedy): climb from the cheapest plan, and also from a start that opens
+ *  the law firm as ONE bundle move (retainer + the L best legal cases); keep the better plan. */
+export function greedy(I: Instance): HeuristicResult {
+  const t = performance.now();
+  const start = I.allowedList.map((ks, i) => ks.reduce((b, k) => (I.C[i][k] < I.C[i][b] ? k : b), ks[0]));
+  let a = greedyClimb(I, start.slice());
+  const L = I.cfg.legal_min_cases;
+  const eligible = start.map((_, i) => i).filter((i) => I.allowed[i][LEGAL]);
+  if (eligible.length >= L) {
+    const score = (i: number) => (I.W[i][LEGAL] - I.W[i][start[i]]) / Math.max(I.C[i][LEGAL] - I.C[i][start[i]], 1);
+    const bundle = start.slice();
+    eligible.sort((x, y) => score(y) - score(x)).slice(0, L).forEach((i) => (bundle[i] = LEGAL));
+    if (violation(I, bundle) === 0) {
+      const b = greedyClimb(I, bundle);
+      if (evaluate(I, b).objective > evaluate(I, a).objective) a = b;
+    }
   }
   return { method: "Greedy (value / cost)", assign: a, ms: performance.now() - t };
 }
