@@ -8,6 +8,7 @@ import resultsN30 from "@/data/results_n30.json";
 import { css, kThb, pct, secs, thb } from "@/lib/format";
 import { DataTable } from "./DataTable";
 import { ChartCanvas, type ThemeColors } from "./LineChart";
+import { NsgaTricks } from "./NsgaTricks";
 
 type P = number[]; // [cost, gross, legal cases]
 const exact = fronts.exact as P[];
@@ -226,26 +227,12 @@ export function Phase2Tab() {
       </div>
 
       <div className="card">
-        <h2>4 · The NSGA-II trick: teach the search about the law firm</h2>
+        <h2>4 · The NSGA-II tricks: teach the search about the law firm</h2>
+        <NsgaTricks />
         <div className="prose">
-          <p><b>Plain NSGA-II</b> keeps a population of plans and repeats three steps: it mixes two parent plans customer by
-            customer (crossover), randomly changes a few customers (mutation), and keeps the plans that are not beaten on both
-            goals, preferring ones that are spread out along the front. In one run it returns a whole front, not just one plan.</p>
-          <p>The problem is the law-firm package. A random change puts <b>one</b> customer into court, which breaks the 3-case
-            minimum and gives an invalid plan. A random change that takes one customer <b>out</b> of a 3-case court plan breaks it
-            too. Plain NSGA-II therefore stumbles around the cliff and rarely reaches the plans with many court cases. We added three tricks:</p>
-          <ol>
-            <li><b>Stratified start.</b> Do not start from random plans. Seed the first population across the whole cost range: the
-              cheapest possible plan, an all-SMS/call plan, then mixes that grow from cheap to court-heavy (the chance of court rises
-              from 20 % to 80 %). From generation 1 there are already plans on both sides of the cliff.</li>
-            <li><b>Repair.</b> When crossover or mutation produces a broken plan, fix it instead of throwing it away. If it has 1 or 2
-              court cases, top it up to 3 or remove court entirely. If it breaks the 10-case agency/court cap, the 5 visits or the
-              call hours, downgrade the customers whose downgrade loses the least money.</li>
-            <li><b>Law-firm toggle</b> (12 % of children). Flip the <b>whole package</b> in one move. Turning it on puts between 3 and
-              10 of the best eligible debts into court together. Turning it off moves every court case to call, agency or SMS. This is
-              the move that jumps over the cliff, which one-customer-at-a-time moves cannot do.</li>
-          </ol>
-          <p>We also keep an archive of the best valid plans found so far, so good plans are not lost between generations.</p>
+          <h3 style={{ marginTop: 18 }}>All three together</h3>
+          <p>We also keep an archive of the best valid plans found so far, so good plans aren’t lost between generations. Here is one
+            full run of each version against the exact curve:</p>
         </div>
         <ChartCanvas build={buildTricks} height={320} />
         <p className="note">Median-seed run at N = 30. Plain NSGA-II tops out at {money(Math.max(...fronts.median.vanilla.map((p) => p[1])))} while
