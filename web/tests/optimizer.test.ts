@@ -108,3 +108,21 @@ describe("Phase II multi-objective (mo_optimizer.py port)", () => {
     expect(parseMooInput({ method: "rm -rf" }).method).toBe("exact");
   });
 });
+
+describe("NSGA-II trick demos (/data#phase2)", () => {
+  it("each worked example shows what the page says it shows", async () => {
+    const { trickDemos, demoInstance } = await import("@/lib/optimizer/trick-demos");
+    const { moEval } = await import("@/lib/optimizer/moo");
+    const d = trickDemos(), I = demoInstance();
+    expect(d.start.stratified.every((p) => p.viol === 0)).toBe(true);           // trick 1: every stratified plan is valid
+    expect(d.start.random.filter((p) => p.viol === 0).length).toBeLessThan(40);  // ...while most random plans break a rule
+    expect(moEval(I, d.repair!.before).viol).toBeGreaterThan(0);                // trick 2: broken before, valid after
+    expect(moEval(I, d.repair!.after).viol).toBe(0);
+    const t = d.toggle!;                                                         // trick 3
+    expect(moEval(I, t.oneMove).viol).toBeGreaterThan(0);                        // one court case is invalid
+    expect(t.oneMoveRepaired).toEqual(t.base);                                   // repair takes it back: no progress
+    const tog = moEval(I, t.toggled);
+    expect(tog.viol).toBe(0);
+    expect(tog.legal).toBeGreaterThanOrEqual(I.cfg.legal_min_cases);             // a valid court plan in one move
+  });
+});

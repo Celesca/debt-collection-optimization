@@ -89,18 +89,19 @@ export function NsgaTricks() {
       {d.toggle && (
         <div className="trick">
           <h3>Trick 3 · Law-firm toggle: switch the whole court package on or off in one move</h3>
-          <p><b>Problem:</b> to reach a court plan, plain NSGA-II has to send one customer to court, which breaks the 3-case minimum.
-            Repair can’t make 3 cases from 1, so it removes court again, and the search is back where it started. <b>Fix:</b> in 12 % of
+          <p><b>Problem:</b> to reach a court plan one change at a time, the search has to send one customer to court first, which breaks
+            the 3-case minimum. Plain NSGA-II ranks that plan last and drops it. With repair (trick 2) it fares no better: repair can’t
+            make 3 cases from 1, so it takes court back out. Either way the search is back where it started. <b>Fix:</b> in 12 % of
             children, flip the whole package: switch court on for 3–10 of the best eligible debts at once, or switch it off for all of them.</p>
           <StripLegend />
           <Strip title="Starting plan (no court)" a={d.toggle.base} plan={ev(d.toggle.base)} />
           <div className="paths">
             <div>
-              <h4>Plain move: send 1 customer to court</h4>
+              <h4>One-customer move: send 1 customer to court</h4>
               <Strip title="After the move" a={d.toggle.oneMove} plan={ev(d.toggle.oneMove)} prev={d.toggle.base} />
               <Strip title="After repair" a={d.toggle.oneMoveRepaired} plan={ev(d.toggle.oneMoveRepaired)} prev={d.toggle.oneMove} />
-              <p className="verdict bad">✗ 1 case breaks the 3-case minimum, so repair takes it back out. The search is back at the
-                starting plan.</p>
+              <p className="verdict bad">✗ 1 case breaks the 3-case minimum. Plain NSGA-II drops the plan, and repair takes court back
+                out. Either way the search is back at the starting plan.</p>
             </div>
             <div>
               <h4>Trick: switch the law firm on</h4>
@@ -137,7 +138,7 @@ function StartChart({ title, plans, color }: { title: string; plans: MooPlan[]; 
         },
       },
     };
-  }, [plans, color]);
+  }, [plans, color, title]);
   return <div className="card" style={{ padding: 10 }}><ChartCanvas build={build} height={260} /></div>;
 }
 
@@ -232,7 +233,7 @@ function JumpChart({ base, toggled }: { base: MooPlan; toggled: MooPlan }) {
     <>
       <ChartCanvas build={build} height={260} />
       <p className="note">The toggle jumps from a plan with no court straight into the court region of the curve (from {kThb(base.cost)} to {kThb(toggled.cost)}).
-        The plain one-customer move never gets there, because every intermediate step breaks the 3-case rule.</p>
+        A one-customer move never gets there, because every intermediate step breaks the 3-case rule.</p>
     </>
   );
 }
