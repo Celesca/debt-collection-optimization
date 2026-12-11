@@ -14,13 +14,14 @@ import { DataTable } from "./DataTable";
 import { ChartCanvas, type ThemeColors } from "./LineChart";
 import { ModelSchema } from "./ModelSchema";
 import { OptimizationTab } from "./OptimizationTab";
+import { Phase2Tab } from "./Phase2Tab";
 import { PipelineTab } from "./PipelineTab";
 
-const TABS = ["Source & pipeline", "Cohorts", "Accounts", "ML recovery model", "Optimization", "Report instance N=30", "Phase I benchmarks", "Figures"] as const;
+const TABS = ["Source & pipeline", "Cohorts", "Accounts", "ML recovery model", "Optimization", "Report instance N=30", "Phase I benchmarks", "Phase II multi-objective", "Figures"] as const;
 type Tab = (typeof TABS)[number];
 const HASH: Record<Tab, string> = {
   "Source & pipeline": "pipeline", Cohorts: "cohorts", Accounts: "accounts", "ML recovery model": "model", Optimization: "optimization",
-  "Report instance N=30": "n30", "Phase I benchmarks": "phase1", Figures: "figures",
+  "Report instance N=30": "n30", "Phase I benchmarks": "phase1", "Phase II multi-objective": "phase2", Figures: "figures",
 };
 const tabFromHash = (): Tab | undefined => {
   const h = typeof window === "undefined" ? "" : window.location.hash.slice(1);
@@ -49,6 +50,7 @@ export function DataExplorer() {
       {tab === "Optimization" && <OptimizationTab />}
       {tab === "Report instance N=30" && <ReportN30 />}
       {tab === "Phase I benchmarks" && <Phase1 />}
+      {tab === "Phase II multi-objective" && <Phase2Tab />}
       {tab === "Figures" && <Figures />}
     </>
   );
