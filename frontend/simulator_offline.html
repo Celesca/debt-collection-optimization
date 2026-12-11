@@ -30,6 +30,8 @@
   --bg: #f6f5f1; --panel: #ffffff; --ink: #1d2327; --muted: #5f6b73; --line: #e2e0d8;
   --accent: #2a6f97; --accent-ink: #ffffff; --warn: #b5541c; --ok: #2f7d4f; --bad: #b03030;
   --s0: #a9a9a9; --s1: #8cc0de; --s2: #2a6f97; --s3: #e8a964; --s4: #c46a24; --s5: #6e2a0e;
+  --m-wsm: #c0392b; --m-n2: #2a6f97; --m-n3: #2f8f6a; --m-mosa: #d17d3a; --m-van: #9a9a9a;
+  --blind: rgba(192, 57, 43, 0.08);
   --track: #ecebe5;
 }
 @media (prefers-color-scheme: dark) {
@@ -37,6 +39,8 @@
     --bg: #15181b; --panel: #1e2226; --ink: #e8e6e1; --muted: #9aa5ad; --line: #30363c;
     --accent: #6fb3d9; --accent-ink: #0f1a22; --warn: #e39a5f; --ok: #6cc28f; --bad: #e07a7a;
     --s0: #6c7378; --s1: #7fb6d6; --s2: #4a93c0; --s3: #e8a964; --s4: #d17d3a; --s5: #a5502b;
+    --m-wsm: #e07a7a; --m-n2: #6fb3d9; --m-n3: #6cc28f; --m-mosa: #e8a964; --m-van: #7d868c;
+    --blind: rgba(224, 122, 122, 0.10);
     --track: #2a2f34;
   }
 }
@@ -44,41 +48,53 @@
   --bg: #15181b; --panel: #1e2226; --ink: #e8e6e1; --muted: #9aa5ad; --line: #30363c;
   --accent: #6fb3d9; --accent-ink: #0f1a22; --warn: #e39a5f; --ok: #6cc28f; --bad: #e07a7a;
   --s0: #6c7378; --s1: #7fb6d6; --s2: #4a93c0; --s3: #e8a964; --s4: #d17d3a; --s5: #a5502b;
+  --m-wsm: #e07a7a; --m-n2: #6fb3d9; --m-n3: #6cc28f; --m-mosa: #e8a964; --m-van: #7d868c;
+  --blind: rgba(224, 122, 122, 0.10);
   --track: #2a2f34;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink);
   font: 14px/1.5 "IBM Plex Sans", "IBM Plex Sans Thai", system-ui, sans-serif; }
 .th { font-family: "IBM Plex Sans Thai", sans-serif; color: var(--muted); font-size: 12px; }
-.mono, td.num, .kpi b { font-family: "IBM Plex Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
-header { padding: 22px 24px 14px; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; justify-content: space-between; }
+.mono, td.num, .kpi b, .tier b { font-family: "IBM Plex Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+header { padding: 22px 24px 14px; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; justify-content: space-between; }
 header h1 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
 header p { margin: 2px 0 0; color: var(--muted); }
 .facts { display: flex; gap: 20px; flex-wrap: wrap; color: var(--muted); font-size: 12px; }
 .facts b { display: block; color: var(--ink); font-size: 15px; font-family: "IBM Plex Mono", monospace; font-weight: 500; }
+.tabs { display: flex; gap: 2px; padding: 0 24px; border-bottom: 1px solid var(--line); background: var(--bg); position: sticky; top: 0; z-index: 5; }
+.tabs button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; padding: 10px 16px 9px; color: var(--muted); text-align: left; }
+.tabs button b { display: block; font-weight: 600; font-size: 13.5px; }
+.tabs button span { font-size: 11.5px; }
+.tabs button.active { color: var(--ink); border-bottom-color: var(--accent); }
+.tabs button.active span { color: var(--muted); }
+body.mode-so .mo-only, body.mode-mo .so-only { display: none !important; }
 main { display: grid; grid-template-columns: 360px 1fr; gap: 18px; padding: 18px 24px 40px; align-items: start; }
 main > * { min-width: 0; }
-@media (max-width: 980px) { main { grid-template-columns: minmax(0, 1fr); padding: 16px; } header { padding: 18px 16px 12px; } }
+@media (max-width: 980px) { main { grid-template-columns: minmax(0, 1fr); padding: 16px; } header, .tabs { padding-left: 16px; padding-right: 16px; } }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; min-width: 0; }
 .card + .card { margin-top: 14px; }
 h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0 0 10px; font-weight: 600; }
 h3 { font-size: 14px; margin: 0 0 8px; font-weight: 600; }
-aside { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; }
+aside { position: sticky; top: 60px; max-height: calc(100vh - 72px); overflow: auto; }
 @media (max-width: 980px) { aside { position: static; max-height: none; } }
 .field { display: grid; grid-template-columns: 1fr 110px; gap: 4px 10px; align-items: center; margin: 7px 0; }
 .field label { font-size: 13px; }
 .field small { grid-column: 1 / -1; color: var(--muted); font-size: 11.5px; margin-top: -3px; }
 input[type=number], select { width: 100%; padding: 5px 7px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); font: inherit; font-size: 13px; }
 input[type=range] { width: 100%; accent-color: var(--accent); }
+input[type=checkbox] { accent-color: var(--accent); }
 .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 button { font: inherit; font-size: 13px; padding: 7px 12px; border-radius: 7px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
 button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+button.link { border: 0; background: none; color: var(--accent); padding: 0; font-size: 12px; text-decoration: underline; }
 button:disabled { opacity: 0.55; cursor: progress; }
 .presets button { font-size: 12px; padding: 4px 9px; }
 table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
 th, td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
 th { color: var(--muted); font-weight: 500; font-size: 12px; }
 td.num, th.num { text-align: right; }
+tr.best td { font-weight: 600; }
 .scroll { overflow-x: auto; }
 .strat { padding: 9px 0; border-bottom: 1px solid var(--line); }
 .strat:last-child { border-bottom: 0; }
@@ -89,7 +105,7 @@ td.num, th.num { text-align: right; }
 .strat-grid input { padding: 3px 6px; }
 .strat-pri { display: grid; grid-template-columns: auto 1fr 38px; gap: 8px; align-items: center; margin-left: 22px; font-size: 11.5px; color: var(--muted); }
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
-.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
 .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
 .kpi span { color: var(--muted); font-size: 12px; }
 .kpi b { display: block; font-size: 20px; font-weight: 500; margin-top: 2px; }
@@ -108,31 +124,50 @@ td.num, th.num { text-align: right; }
 .progress { height: 3px; background: var(--track); border-radius: 2px; overflow: hidden; margin-top: 6px; }
 .progress i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .1s; }
 .chart-box { position: relative; height: 260px; }
+.chart-box.tall { height: 400px; }
 .note { color: var(--muted); font-size: 12px; margin: 6px 0 0; }
-.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; margin: 4px 0 10px; }
 .mixbar { display: flex; height: 22px; border-radius: 5px; overflow: hidden; margin: 6px 0 2px; }
 .mixbar div { height: 100%; }
 .mixrow { display: grid; grid-template-columns: 120px 1fr 44px; gap: 10px; align-items: center; font-size: 12.5px; }
 .theme-toggle { font-size: 12px; padding: 4px 9px; }
 .empty { color: var(--muted); padding: 30px 0; text-align: center; }
+.methods label { display: flex; align-items: center; gap: 8px; font-size: 13px; margin: 6px 0; }
+.methods label small { color: var(--muted); font-size: 11.5px; margin-left: auto; }
+details summary { cursor: pointer; font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+.tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+.tier { border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; cursor: pointer; background: var(--panel); text-align: left; }
+.tier.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.tier span { font-size: 12px; color: var(--muted); }
+.tier b { display: block; font-size: 17px; font-weight: 500; margin: 2px 0; }
+.tier em { font-style: normal; font-size: 11.5px; color: var(--muted); display: block; }
+.picker { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; margin: 14px 0 6px; font-size: 12.5px; }
+.plan-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 10px 0; }
+.plan-kpis div { border-left: 3px solid var(--line); padding: 2px 10px; }
+.plan-kpis span { display: block; font-size: 11.5px; color: var(--muted); }
+.plan-kpis b { font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 15px; }
+.callout { border-left: 3px solid var(--m-wsm); background: var(--blind); padding: 8px 12px; border-radius: 0 6px 6px 0; font-size: 12.5px; margin-top: 10px; }
 </style>
 </head>
-<body>
+<body class="mode-so">
 <header>
   <div>
     <h1>Debt Collection Strategy Optimizer</h1>
-    <p>CPE 613 term project — assign one collection strategy per delinquent account to maximise expected net recovery (THB). <span class="th">ระบบจัดสรรกลยุทธ์การติดตามหนี้</span></p>
+    <p>CPE 613 term project — assign one collection strategy per delinquent account. <span class="th">ระบบจัดสรรกลยุทธ์การติดตามหนี้</span></p>
   </div>
   <div class="facts" id="facts"></div>
 </header>
+<nav class="tabs">
+  <button data-mode="so" class="active"><b>Phase I · Single-objective</b><span>Best plan for one budget</span></button>
+  <button data-mode="mo"><b>Phase II · Multi-objective</b><span>Recovery vs cost trade-off</span></button>
+</nav>
 
 <main>
 <aside>
   <div class="card">
     <h2>Portfolio &amp; constraints</h2>
-    <div class="field"><label for="n">Accounts N</label><input type="number" id="n" min="5" max="300" step="1"><small>First N accounts of the 300-account LendingClub pool (N = 30 is the report instance).</small></div>
+    <div class="field"><label for="n">Accounts N</label><input type="number" id="n" min="5" max="300" step="1"><small>First N accounts of the 300-account LendingClub pool (N = 30 is the report instance). <button class="link" id="scale">Scale limits to N</button></small></div>
     <div class="field"><label for="fx">FX rate (THB / USD)</label><input type="number" id="fx" step="0.1"></div>
-    <div class="field"><label for="budget">Budget B<sub>max</sub> (฿)</label><input type="number" id="budget" step="5000"></div>
+    <div class="field"><label for="budget">Budget B<sub>max</sub> (฿)</label><input type="number" id="budget" step="5000"><small class="mo-only">Phase II sweeps the budget itself (ε-constraint), so this cap is not used here.</small></div>
     <div class="field"><label for="call_hours">Call-center hours H</label><input type="number" id="call_hours" step="0.75"></div>
     <div class="field"><label for="field_slots">Field visits V</label><input type="number" id="field_slots" step="1"></div>
     <div class="field"><label for="hard_cap">Hard-collection cap M</label><input type="number" id="hard_cap" step="1"><small>Max accounts sent to agency + legal (customer-conduct policy).</small></div>
@@ -140,25 +175,41 @@ td.num, th.num { text-align: right; }
     <div class="field"><label for="legal_min_cases">Min legal cases L</label><input type="number" id="legal_min_cases" step="1"></div>
     <div class="field"><label for="legal_min_balance">Legal min balance (฿)</label><input type="number" id="legal_min_balance" step="10000"></div>
     <div class="field"><label for="must_act_dpd">Must-act DPD ≥</label><input type="number" id="must_act_dpd" step="30"><small>These accounts cannot receive “No action”.</small></div>
-    <div class="field"><label for="account_priority">Account priority w<sub>i</sub></label>
+    <div class="field so-only"><label for="account_priority">Account priority w<sub>i</sub></label>
       <select id="account_priority"><option value="none">Equal</option><option value="balance">Larger balance first</option><option value="dpd">Older delinquency first</option><option value="grade">Riskier grade first</option></select></div>
   </div>
 
+  <div class="card mo-only">
+    <h2>Methods to compare</h2>
+    <div class="methods" id="methods"></div>
+    <details>
+      <summary>Search settings</summary>
+      <div class="field"><label for="mo_seed">Random seed</label><input type="number" id="mo_seed" min="0" step="1" value="0"></div>
+      <div class="field"><label for="mo_pop">Population</label><input type="number" id="mo_pop" min="10" step="10" value="80"></div>
+      <div class="field"><label for="mo_gens">Generations</label><input type="number" id="mo_gens" min="10" step="10"><small>Report: 120 at N = 30, 150 at N ≥ 100.</small></div>
+      <div class="field"><label for="mo_iters">MOSA iterations</label><input type="number" id="mo_iters" min="1000" step="1000"><small>Report: 32,000 at N = 30, 36,000 at N ≥ 100.</small></div>
+      <div class="field"><label for="mo_grid">ε grid</label><select id="mo_grid"><option value="full">Report (≈ 65 levels)</option><option value="quick">Quick (≈ 30 levels)</option></select></div>
+      <div class="field"><label for="mo_wsm">Weighted-sum weights</label><input type="number" id="mo_wsm" min="5" max="101" step="1" value="51"></div>
+    </details>
+  </div>
+
   <div class="card">
-    <h2>Strategies &amp; priority π<sub>k</sub></h2>
-    <div class="presets btns" style="margin:0 0 8px">
+    <h2 class="so-only">Strategies &amp; priority π<sub>k</sub></h2>
+    <h2 class="mo-only">Strategies</h2>
+    <div class="presets btns so-only" style="margin:0 0 8px">
       <button data-preset="default">Neutral</button>
       <button data-preset="friendly">Customer-friendly</button>
       <button data-preset="aggressive">Aggressive recovery</button>
     </div>
     <div id="strat-table"></div>
-    <p class="note">Lift multiplies the model’s base recovery rate ρ<sub>i</sub>. Priority π<sub>k</sub> &gt; 1 favours a strategy in the objective; reported THB figures always use the true values.</p>
+    <p class="note so-only">Lift multiplies the model’s base recovery rate ρ<sub>i</sub>. Priority π<sub>k</sub> &gt; 1 favours a strategy in the objective; reported THB figures always use the true values.</p>
+    <p class="note mo-only">Phase II scores plans on true THB values: priorities π<sub>k</sub> and w<sub>i</sub> are not used.</p>
   </div>
 
   <div class="card">
     <div class="btns" style="margin-top:0">
-      <button class="primary" id="run">Run optimization</button>
-      <button id="pareto">Pareto front</button>
+      <button class="primary so-only" id="run">Run optimization</button>
+      <button class="primary mo-only" id="run-mo">Run trade-off comparison</button>
       <button id="reset">Reset</button>
       <button class="theme-toggle" id="theme">Theme</button>
     </div>
@@ -167,7 +218,8 @@ td.num, th.num { text-align: right; }
   </div>
 </aside>
 
-<section>
+<!-- ================================================= Phase I -->
+<section class="so-only">
   <div class="kpis" id="kpis"></div>
 
   <div class="card" style="margin-top:14px">
@@ -187,16 +239,10 @@ td.num, th.num { text-align: right; }
     </div>
   </div>
 
-  <div class="grid2" style="margin-top:14px">
-    <div class="card">
-      <h2>Meta-heuristic convergence</h2>
-      <div class="chart-box"><canvas id="conv"></canvas></div>
-    </div>
-    <div class="card">
-      <h2>Pareto front: gross recovery vs cost</h2>
-      <div class="chart-box"><canvas id="par"></canvas></div>
-      <p class="note">ε-constraint: max f<sub>1</sub> (gross recovery) subject to f<sub>2</sub> (cost) ≤ ε, all other constraints kept.</p>
-    </div>
+  <div class="card" style="margin-top:14px">
+    <h2>Meta-heuristic convergence</h2>
+    <div class="chart-box"><canvas id="conv"></canvas></div>
+    <p class="note">Want the whole budget range instead of one budget? Open the <b>Phase II · Multi-objective</b> tab.</p>
   </div>
 
   <div class="card" style="margin-top:14px">
@@ -204,9 +250,54 @@ td.num, th.num { text-align: right; }
     <div class="scroll"><table id="assign"><tr><td class="empty">No solution yet</td></tr></table></div>
   </div>
 </section>
+
+<!-- ================================================= Phase II -->
+<section class="mo-only">
+  <div class="kpis" id="mo-kpis"></div>
+
+  <div class="card" style="margin-top:14px">
+    <h2>Trade-off curve: gross recovery f<sub>1</sub> vs cost f<sub>2</sub></h2>
+    <div class="chart-box tall"><canvas id="mo-front"></canvas></div>
+    <p class="note">Every point is a collection plan that no other plan beats on both goals (more recovery <i>and</i> less cost). Click a point to inspect that plan below.</p>
+    <div id="mo-blind"></div>
+  </div>
+
+  <div class="grid2" style="margin-top:14px">
+    <div class="card">
+      <h2>Method scoreboard</h2>
+      <div class="scroll"><table id="mo-table"><tr><td class="empty">Press <b>Run trade-off comparison</b>.</td></tr></table></div>
+      <p class="note" id="mo-table-note">HR: share of the exact front’s area covered (100% = exact). IGD: average gap from each exact plan to the nearest found plan (lower is better). Spacing: how evenly the plans are spread.</p>
+    </div>
+    <div class="card">
+      <h2>Search progress</h2>
+      <div class="chart-box"><canvas id="mo-conv"></canvas></div>
+      <p class="note">Hypervolume ratio of each search’s best plans so far, measured against the exact front.</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h2>Pick a plan from the menu</h2>
+    <div id="tiers" class="tiers"><div class="empty">Run the comparison to get the plan menu.</div></div>
+    <div class="picker" id="picker" hidden>
+      <span>Cheaper</span><input type="range" id="plan-slider" min="0" max="0" step="1" value="0"><span>More recovery</span>
+    </div>
+    <div id="plan"></div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h2>Plan assignment</h2>
+    <div class="scroll"><table id="mo-assign"><tr><td class="empty">No plan selected</td></tr></table></div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h2>Report results · 10 seeds (Python)</h2>
+    <div class="scroll"><table id="mo-report"></table></div>
+    <p class="note" id="mo-report-note"></p>
+  </div>
+</section>
 </main>
 
-<script id="payload" type="application/json">{"accounts":[{"account_id":"TH0001","grade":"B","sub_grade":"B5","dpd":60,"reachable":1,"balance_thb":154000.0,"p_pay":0.836,"rate_if_pay":0.178,"rho":0.132},{"account_id":"TH0002","grade":"A","sub_grade":"A5","dpd":120,"reachable":1,"balance_thb":101900.0,"p_pay":0.2804,"rate_if_pay":0.1583,"rho":0.031},{"account_id":"TH0003","grade":"D","sub_grade":"D2","dpd":90,"reachable":1,"balance_thb":123900.0,"p_pay":0.4616,"rate_if_pay":0.1782,"rho":0.0647},{"account_id":"TH0004","grade":"D","sub_grade":"D2","dpd":180,"reachable":1,"balance_thb":435200.0,"p_pay":0.7612,"rate_if_pay":0.1537,"rho":0.0642},{"account_id":"TH0005","grade":"C","sub_grade":"C3","dpd":60,"reachable":1,"balance_thb":94000.0,"p_pay":0.644,"rate_if_pay":0.1663,"rho":0.095},{"account_id":"TH0006","grade":"C","sub_grade":"C3","dpd":120,"reachable":1,"balance_thb":356800.0,"p_pay":0.9297,"rate_if_pay":0.1366,"rho":0.0886},{"account_id":"TH0007","grade":"D","sub_grade":"D1","dpd":180,"reachable":1,"balance_thb":154300.0,"p_pay":0.1493,"rate_if_pay":0.138,"rho":0.0113},{"account_id":"TH0008","grade":"D","sub_grade":"D1","dpd":60,"reachable":0,"balance_thb":199800.0,"p_pay":0.9926,"rate_if_pay":0.0961,"rho":0.0846},{"account_id":"TH0009","grade":"F","sub_grade":"F4","dpd":90,"reachable":1,"balance_thb":891600.0,"p_pay":0.7045,"rate_if_pay":0.155,"rho":0.0859},{"account_id":"TH0010","grade":"D","sub_grade":"D4","dpd":90,"reachable":1,"balance_thb":493500.0,"p_pay":0.8183,"rate_if_pay":0.1438,"rho":0.0926},{"account_id":"TH0011","grade":"C","sub_grade":"C5","dpd":60,"reachable":1,"balance_thb":177700.0,"p_pay":0.1073,"rate_if_pay":0.156,"rho":0.0148},{"account_id":"TH0012","grade":"D","sub_grade":"D3","dpd":60,"reachable":0,"balance_thb":421600.0,"p_pay":0.7752,"rate_if_pay":0.1519,"rho":0.1044},{"account_id":"TH0013","grade":"G","sub_grade":"G1","dpd":180,"reachable":0,"balance_thb":330000.0,"p_pay":0.6512,"rate_if_pay":0.158,"rho":0.0565},{"account_id":"TH0014","grade":"D","sub_grade":"D1","dpd":90,"reachable":1,"balance_thb":424000.0,"p_pay":0.4707,"rate_if_pay":0.1615,"rho":0.0598},{"account_id":"TH0015","grade":"C","sub_grade":"C5","dpd":30,"reachable":1,"balance_thb":208600.0,"p_pay":0.8469,"rate_if_pay":0.1482,"rho":0.1255},{"account_id":"TH0016","grade":"A","sub_grade":"A3","dpd":120,"reachable":1,"balance_thb":41700.0,"p_pay":0.0978,"rate_if_pay":0.1988,"rho":0.0136},{"account_id":"TH0017","grade":"B","sub_grade":"B1","dpd":60,"reachable":1,"balance_thb":16600.0,"p_pay":0.6002,"rate_if_pay":0.2386,"rho":0.127},{"account_id":"TH0018","grade":"E","sub_grade":"E4","dpd":30,"reachable":0,"balance_thb":658200.0,"p_pay":0.8118,"rate_if_pay":0.1592,"rho":0.1293},{"account_id":"TH0019","grade":"C","sub_grade":"C1","dpd":60,"reachable":1,"balance_thb":191600.0,"p_pay":0.7884,"rate_if_pay":0.1473,"rho":0.103},{"account_id":"TH0020","grade":"B","sub_grade":"B2","dpd":90,"reachable":1,"balance_thb":176600.0,"p_pay":0.8301,"rate_if_pay":0.254,"rho":0.1659},{"account_id":"TH0021","grade":"C","sub_grade":"C1","dpd":180,"reachable":0,"balance_thb":891100.0,"p_pay":0.3392,"rate_if_pay":0.1338,"rho":0.0249},{"account_id":"TH0022","grade":"B","sub_grade":"B5","dpd":60,"reachable":1,"balance_thb":118300.0,"p_pay":0.7216,"rate_if_pay":0.1904,"rho":0.1219},{"account_id":"TH0023","grade":"A","sub_grade":"A3","dpd":60,"reachable":1,"balance_thb":128200.0,"p_pay":0.6624,"rate_if_pay":0.1825,"rho":0.1072},{"account_id":"TH0024","grade":"G","sub_grade":"G1","dpd":30,"reachable":0,"balance_thb":492300.0,"p_pay":0.843,"rate_if_pay":0.1369,"rho":0.1154},{"account_id":"TH0025","grade":"D","sub_grade":"D2","dpd":120,"reachable":1,"balance_thb":365200.0,"p_pay":0.7313,"rate_if_pay":0.1517,"rho":0.0774},{"account_id":"TH0026","grade":"E","sub_grade":"E3","dpd":30,"reachable":1,"balance_thb":338800.0,"p_pay":0.7643,"rate_if_pay":0.1729,"rho":0.1321},{"account_id":"TH0027","grade":"E","sub_grade":"E1","dpd":90,"reachable":1,"balance_thb":386900.0,"p_pay":0.6668,"rate_if_pay":0.1501,"rho":0.0787},{"account_id":"TH0028","grade":"E","sub_grade":"E1","dpd":90,"reachable":1,"balance_thb":310000.0,"p_pay":0.7363,"rate_if_pay":0.169,"rho":0.0979},{"account_id":"TH0029","grade":"A","sub_grade":"A1","dpd":30,"reachable":0,"balance_thb":83400.0,"p_pay":0.2413,"rate_if_pay":0.1755,"rho":0.0423},{"account_id":"TH0030","grade":"C","sub_grade":"C3","dpd":120,"reachable":1,"balance_thb":272000.0,"p_pay":0.7715,"rate_if_pay":0.1778,"rho":0.0957},{"account_id":"TH0031","grade":"E","sub_grade":"E3","dpd":180,"reachable":1,"balance_thb":293400.0,"p_pay":0.7281,"rate_if_pay":0.1495,"rho":0.0597},{"account_id":"TH0032","grade":"C","sub_grade":"C1","dpd":120,"reachable":1,"balance_thb":489000.0,"p_pay":0.3543,"rate_if_pay":0.1373,"rho":0.034},{"account_id":"TH0033","grade":"C","sub_grade":"C5","dpd":60,"reachable":1,"balance_thb":211200.0,"p_pay":0.9306,"rate_if_pay":0.1102,"rho":0.091},{"account_id":"TH0034","grade":"F","sub_grade":"F2","dpd":30,"reachable":0,"balance_thb":1064700.0,"p_pay":0.7803,"rate_if_pay":0.1558,"rho":0.1216},{"account_id":"TH0035","grade":"F","sub_grade":"F1","dpd":120,"reachable":1,"balance_thb":124200.0,"p_pay":0.6932,"rate_if_pay":0.1771,"rho":0.0856},{"account_id":"TH0036","grade":"C","sub_grade":"C1","dpd":60,"reachable":1,"balance_thb":99700.0,"p_pay":0.7448,"rate_if_pay":0.1512,"rho":0.0999},{"account_id":"TH0037","grade":"C","sub_grade":"C3","dpd":60,"reachable":1,"balance_thb":138000.0,"p_pay":0.9074,"rate_if_pay":0.1268,"rho":0.1021},{"account_id":"TH0038","grade":"A","sub_grade":"A2","dpd":90,"reachable":1,"balance_thb":262600.0,"p_pay":0.2316,"rate_if_pay":0.1573,"rho":0.0287},{"account_id":"TH0039","grade":"C","sub_grade":"C3","dpd":90,"reachable":1,"balance_thb":446800.0,"p_pay":0.9279,"rate_if_pay":0.1558,"rho":0.1137},{"account_id":"TH0040","grade":"D","sub_grade":"D3","dpd":30,"reachable":1,"balance_thb":675100.0,"p_pay":0.63,"rate_if_pay":0.1424,"rho":0.0897},{"account_id":"TH0041","grade":"E","sub_grade":"E1","dpd":180,"reachable":1,"balance_thb":1061700.0,"p_pay":0.7593,"rate_if_pay":0.1439,"rho":0.06},{"account_id":"TH0042","grade":"A","sub_grade":"A4","dpd":120,"reachable":1,"balance_thb":99400.0,"p_pay":0.9782,"rate_if_pay":0.1044,"rho":0.0712},{"account_id":"TH0043","grade":"C","sub_grade":"C3","dpd":120,"reachable":1,"balance_thb":272300.0,"p_pay":0.2434,"rate_if_pay":0.1542,"rho":0.0262},{"account_id":"TH0044","grade":"F","sub_grade":"F1","dpd":120,"reachable":1,"balance_thb":375100.0,"p_pay":0.928,"rate_if_pay":0.1571,"rho":0.1017},{"account_id":"TH0045","grade":"C","sub_grade":"C3","dpd":30,"reachable":1,"balance_thb":572400.0,"p_pay":0.6571,"rate_if_pay":0.1592,"rho":0.1046},{"account_id":"TH0046","grade":"C","sub_grade":"C3","dpd":90,"reachable":1,"balance_thb":272500.0,"p_pay":0.7322,"rate_if_pay":0.1666,"rho":0.096},{"account_id":"TH0047","grade":"C","sub_grade":"C1","dpd":180,"reachable":1,"balance_thb":252800.0,"p_pay":0.253,"rate_if_pay":0.15,"rho":0.0208},{"account_id":"TH0048","grade":"D","sub_grade":"D2","dpd":120,"reachable":1,"balance_thb":422300.0,"p_pay":0.7856,"rate_if_pay":0.1411,"rho":0.0773},{"account_id":"TH0049","grade":"D","sub_grade":"D2","dpd":180,"reachable":1,"balance_thb":303100.0,"p_pay":0.8261,"rate_if_pay":0.1762,"rho":0.0799},{"account_id":"TH0050","grade":"D","sub_grade":"D4","dpd":180,"reachable":1,"balance_thb":397400.0,"p_pay":0.4452,"rate_if_pay":0.1375,"rho":0.0336},{"account_id":"TH0051","grade":"C","sub_grade":"C5","dpd":60,"reachable":1,"balance_thb":25700.0,"p_pay":0.9787,"rate_if_pay":0.1242,"rho":0.1078},{"account_id":"TH0052","grade":"C","sub_grade":"C4","dpd":120,"reachable":1,"balance_thb":607600.0,"p_pay":0.7447,"rate_if_pay":0.1601,"rho":0.0832},{"account_id":"TH0053","grade":"E","sub_grade":"E1","dpd":90,"reachable":1,"balance_thb":738600.0,"p_pay":0.7804,"rate_if_pay":0.1486,"rho":0.0912},{"account_id":"TH0054","grade":"D","sub_grade":"D5","dpd":30,"reachable":1,"balance_thb":72100.0,"p_pay":0.9968,"rate_if_pay":0.0801,"rho":0.0799},{"account_id":"TH0055","grade":"F","sub_grade":"F1","dpd":60,"reachable":0,"balance_thb":594000.0,"p_pay":0.9801,"rate_if_pay":0.1055,"rho":0.0917},{"account_id":"TH0056","grade":"A","sub_grade":"A4","dpd":120,"reachable":1,"balance_thb":627000.0,"p_pay":0.5431,"rate_if_pay":0.136,"rho":0.0515},{"account_id":"TH0057","grade":"B","sub_grade":"B5","dpd":90,"reachable":1,"balance_thb":343900.0,"p_pay":0.8235,"rate_if_pay":0.1565,"rho":0.1014},{"account_id":"TH0058","grade":"D","sub_grade":"D4","dpd":120,"reachable":1,"balance_thb":375000.0,"p_pay":0.7661,"rate_if_pay":0.1391,"rho":0.0744},{"account_id":"TH0059","grade":"B","sub_grade":"B5","dpd":120,"reachable":1,"balance_thb":165800.0,"p_pay":0.1109,"rate_if_pay":0.1548,"rho":0.012},{"account_id":"TH0060","grade":"E","sub_grade":"E1","dpd":60,"reachable":1,"balance_thb":412100.0,"p_pay":0.9326,"rate_if_pay":0.149,"rho":0.1232},{"account_id":"TH0061","grade":"F","sub_grade":"F4","dpd":120,"reachable":1,"balance_thb":883900.0,"p_pay":0.8226,"rate_if_pay":0.1914,"rho":0.1099},{"account_id":"TH0062","grade":"D","sub_grade":"D3","dpd":90,"reachable":1,"balance_thb":174300.0,"p_pay":0.9101,"rate_if_pay":0.1186,"rho":0.0849},{"account_id":"TH0063","grade":"D","sub_grade":"D1","dpd":60,"reachable":0,"balance_thb":185300.0,"p_pay":0.6752,"rate_if_pay":0.1558,"rho":0.0933},{"account_id":"TH0064","grade":"A","sub_grade":"A5","dpd":60,"reachable":1,"balance_thb":242300.0,"p_pay":0.652,"rate_if_pay":0.1742,"rho":0.1007},{"account_id":"TH0065","grade":"D","sub_grade":"D2","dpd":30,"reachable":1,"balance_thb":321700.0,"p_pay":0.2357,"rate_if_pay":0.1815,"rho":0.0428},{"account_id":"TH0066","grade":"F","sub_grade":"F3","dpd":90,"reachable":1,"balance_thb":666900.0,"p_pay":0.8066,"rate_if_pay":0.1755,"rho":0.1113},{"account_id":"TH0067","grade":"B","sub_grade":"B5","dpd":60,"reachable":1,"balance_thb":186000.0,"p_pay":0.6839,"rate_if_pay":0.1622,"rho":0.0984},{"account_id":"TH0068","grade":"D","sub_grade":"D1","dpd":120,"reachable":0,"balance_thb":40700.0,"p_pay":0.2097,"rate_if_pay":0.1523,"rho":0.0223},{"account_id":"TH0069","grade":"G","sub_grade":"G5","dpd":60,"reachable":1,"balance_thb":504100.0,"p_pay":0.6915,"rate_if_pay":0.1512,"rho":0.0927},{"account_id":"TH0070","grade":"D","sub_grade":"D4","dpd":60,"reachable":1,"balance_thb":658700.0,"p_pay":0.8973,"rate_if_pay":0.1786,"rho":0.1422},{"account_id":"TH0071","grade":"C","sub_grade":"C1","dpd":60,"reachable":1,"balance_thb":306600.0,"p_pay":0.5942,"rate_if_pay":0.1558,"rho":0.0821},{"account_id":"TH0072","grade":"B","sub_grade":"B5","dpd":180,"reachable":0,"balance_thb":523200.0,"p_pay":0.8388,"rate_if_pay":0.1542,"rho":0.071},{"account_id":"TH0073","grade":"B","sub_grade":"B1","dpd":30,"reachable":0,"balance_thb":199500.0,"p_pay":0.9137,"rate_if_pay":0.1243,"rho":0.1136},{"account_id":"TH0074","grade":"B","sub_grade":"B5","dpd":90,"reachable":1,"balance_thb":60000.0,"p_pay":0.1038,"rate_if_pay":0.1919,"rho":0.0157},{"account_id":"TH0075","grade":"B","sub_grade":"B2","dpd":60,"reachable":1,"balance_thb":331200.0,"p_pay":0.6717,"rate_if_pay":0.1555,"rho":0.0926},{"account_id":"TH0076","grade":"B","sub_grade":"B2","dpd":120,"reachable":1,"balance_thb":52000.0,"p_pay":0.6357,"rate_if_pay":0.1845,"rho":0.0818},{"account_id":"TH0077","grade":"B","sub_grade":"B5","dpd":120,"reachable":0,"balance_thb":47900.0,"p_pay":0.6315,"rate_if_pay":0.1906,"rho":0.084},{"account_id":"TH0078","grade":"D","sub_grade":"D4","dpd":90,"reachable":1,"balance_thb":357800.0,"p_pay":0.7783,"rate_if_pay":0.1546,"rho":0.0947},{"account_id":"TH0079","grade":"C","sub_grade":"C4","dpd":60,"reachable":1,"balance_thb":202500.0,"p_pay":0.7912,"rate_if_pay":0.1912,"rho":0.1342},{"account_id":"TH0080","grade":"C","sub_grade":"C5","dpd":120,"reachable":1,"balance_thb":523300.0,"p_pay":0.4851,"rate_if_pay":0.1318,"rho":0.0446},{"account_id":"TH0081","grade":"C","sub_grade":"C4","dpd":60,"reachable":0,"balance_thb":116100.0,"p_pay":0.7313,"rate_if_pay":0.1724,"rho":0.1118},{"account_id":"TH0082","grade":"C","sub_grade":"C5","dpd":30,"reachable":1,"balance_thb":461300.0,"p_pay":0.6565,"rate_if_pay":0.1619,"rho":0.1063},{"account_id":"TH0083","grade":"B","sub_grade":"B2","dpd":30,"reachable":0,"balance_thb":164000.0,"p_pay":0.6985,"rate_if_pay":0.1554,"rho":0.1085},{"account_id":"TH0084","grade":"E","sub_grade":"E4","dpd":180,"reachable":0,"balance_thb":254500.0,"p_pay":0.5346,"rate_if_pay":0.1635,"rho":0.048},{"account_id":"TH0085","grade":"G","sub_grade":"G2","dpd":180,"reachable":1,"balance_thb":151800.0,"p_pay":0.2445,"rate_if_pay":0.1821,"rho":0.0244},{"account_id":"TH0086","grade":"C","sub_grade":"C3","dpd":90,"reachable":0,"balance_thb":156300.0,"p_pay":0.7104,"rate_if_pay":0.1594,"rho":0.0891},{"account_id":"TH0087","grade":"C","sub_grade":"C2","dpd":60,"reachable":1,"balance_thb":321300.0,"p_pay":0.4917,"rate_if_pay":0.1409,"rho":0.0614},{"account_id":"TH0088","grade":"B","sub_grade":"B2","dpd":30,"reachable":1,"balance_thb":262500.0,"p_pay":0.573,"rate_if_pay":0.1674,"rho":0.0959},{"account_id":"TH0089","grade":"C","sub_grade":"C2","dpd":90,"reachable":1,"balance_thb":883200.0,"p_pay":0.748,"rate_if_pay":0.1481,"rho":0.0871},{"account_id":"TH0090","grade":"B","sub_grade":"B4","dpd":180,"reachable":1,"balance_thb":454900.0,"p_pay":0.4018,"rate_if_pay":0.1577,"rho":0.0348},{"account_id":"TH0091","grade":"B","sub_grade":"B1","dpd":60,"reachable":1,"balance_thb":196500.0,"p_pay":0.4376,"rate_if_pay":0.1502,"rho":0.0583},{"account_id":"TH0092","grade":"A","sub_grade":"A2","dpd":90,"reachable":1,"balance_thb":190700.0,"p_pay":0.5922,"rate_if_pay":0.1996,"rho":0.093},{"account_id":"TH0093","grade":"A","sub_grade":"A2","dpd":180,"reachable":1,"balance_thb":231200.0,"p_pay":0.5734,"rate_if_pay":0.2242,"rho":0.0705},{"account_id":"TH0094","grade":"C","sub_grade":"C1","dpd":30,"reachable":1,"balance_thb":73800.0,"p_pay":0.109,"rate_if_pay":0.1641,"rho":0.0179},{"account_id":"TH0095","grade":"C","sub_grade":"C5","dpd":60,"reachable":1,"balance_thb":460300.0,"p_pay":0.6927,"rate_if_pay":0.1401,"rho":0.0861},{"account_id":"TH0096","grade":"B","sub_grade":"B1","dpd":30,"reachable":1,"balance_thb":97900.0,"p_pay":0.9114,"rate_if_pay":0.1616,"rho":0.1473},{"account_id":"TH0097","grade":"C","sub_grade":"C2","dpd":60,"reachable":0,"balance_thb":288100.0,"p_pay":0.9821,"rate_if_pay":0.1226,"rho":0.1068},{"account_id":"TH0098","grade":"A","sub_grade":"A2","dpd":30,"reachable":1,"balance_thb":272600.0,"p_pay":0.98,"rate_if_pay":0.0772,"rho":0.0757},{"account_id":"TH0099","grade":"G","sub_grade":"G4","dpd":60,"reachable":1,"balance_thb":827000.0,"p_pay":0.2714,"rate_if_pay":0.1262,"rho":0.0304},{"account_id":"TH0100","grade":"E","sub_grade":"E5","dpd":90,"reachable":0,"balance_thb":643600.0,"p_pay":0.2953,"rate_if_pay":0.137,"rho":0.0318},{"account_id":"TH0101","grade":"D","sub_grade":"D5","dpd":60,"reachable":1,"balance_thb":173000.0,"p_pay":0.9921,"rate_if_pay":0.0874,"rho":0.0769},{"account_id":"TH0102","grade":"A","sub_grade":"A5","dpd":120,"reachable":1,"balance_thb":482200.0,"p_pay":0.6307,"rate_if_pay":0.2134,"rho":0.0939},{"account_id":"TH0103","grade":"F","sub_grade":"F4","dpd":180,"reachable":1,"balance_thb":352200.0,"p_pay":0.6064,"rate_if_pay":0.1417,"rho":0.0471},{"account_id":"TH0104","grade":"C","sub_grade":"C4","dpd":60,"reachable":1,"balance_thb":322500.0,"p_pay":0.263,"rate_if_pay":0.143,"rho":0.0333},{"account_id":"TH0105","grade":"F","sub_grade":"F3","dpd":60,"reachable":1,"balance_thb":462400.0,"p_pay":0.8899,"rate_if_pay":0.1447,"rho":0.1142},{"account_id":"TH0106","grade":"C","sub_grade":"C5","dpd":90,"reachable":1,"balance_thb":484300.0,"p_pay":0.4897,"rate_if_pay":0.1528,"rho":0.0589},{"account_id":"TH0107","grade":"A","sub_grade":"A4","dpd":30,"reachable":1,"balance_thb":177500.0,"p_pay":0.4574,"rate_if_pay":0.1625,"rho":0.0743},{"account_id":"TH0108","grade":"D","sub_grade":"D4","dpd":60,"reachable":0,"balance_thb":374300.0,"p_pay":0.6207,"rate_if_pay":0.1559,"rho":0.0858},{"account_id":"TH0109","grade":"C","sub_grade":"C2","dpd":60,"reachable":1,"balance_thb":368500.0,"p_pay":0.5453,"rate_if_pay":0.1759,"rho":0.0851},{"account_id":"TH0110","grade":"E","sub_grade":"E4","dpd":120,"reachable":1,"balance_thb":557400.0,"p_pay":0.6467,"rate_if_pay":0.1428,"rho":0.0644},{"account_id":"TH0111","grade":"D","sub_grade":"D1","dpd":30,"reachable":1,"balance_thb":315500.0,"p_pay":0.4393,"rate_if_pay":0.1553,"rho":0.0682},{"account_id":"TH0112","grade":"B","sub_grade":"B3","dpd":90,"reachable":0,"balance_thb":244300.0,"p_pay":0.7512,"rate_if_pay":0.1553,"rho":0.0918},{"account_id":"TH0113","grade":"D","sub_grade":"D1","dpd":30,"reachable":1,"balance_thb":588100.0,"p_pay":0.7819,"rate_if_pay":0.1549,"rho":0.1211},{"account_id":"TH0114","grade":"G","sub_grade":"G3","dpd":60,"reachable":0,"balance_thb":626200.0,"p_pay":0.9922,"rate_if_pay":0.1325,"rho":0.1166},{"account_id":"TH0115","grade":"F","sub_grade":"F1","dpd":60,"reachable":1,"balance_thb":727000.0,"p_pay":0.9551,"rate_if_pay":0.1437,"rho":0.1218},{"account_id":"TH0116","grade":"C","sub_grade":"C3","dpd":120,"reachable":1,"balance_thb":658100.0,"p_pay":0.6864,"rate_if_pay":0.1353,"rho":0.0648},{"account_id":"TH0117","grade":"D","sub_grade":"D1","dpd":60,"reachable":0,"balance_thb":534600.0,"p_pay":0.397,"rate_if_pay":0.1365,"rho":0.0481},{"account_id":"TH0118","grade":"B","sub_grade":"B5","dpd":120,"reachable":1,"balance_thb":644800.0,"p_pay":0.4013,"rate_if_pay":0.1287,"rho":0.036},{"account_id":"TH0119","grade":"D","sub_grade":"D2","dpd":30,"reachable":1,"balance_thb":537000.0,"p_pay":0.6549,"rate_if_pay":0.1523,"rho":0.0998},{"account_id":"TH0120","grade":"D","sub_grade":"D5","dpd":60,"reachable":1,"balance_thb":394300.0,"p_pay":0.7959,"rate_if_pay":0.1715,"rho":0.1211},{"account_id":"TH0121","grade":"C","sub_grade":"C5","dpd":90,"reachable":1,"balance_thb":361900.0,"p_pay":0.3834,"rate_if_pay":0.1502,"rho":0.0453},{"account_id":"TH0122","grade":"C","sub_grade":"C4","dpd":120,"reachable":1,"balance_thb":200000.0,"p_pay":0.7257,"rate_if_pay":0.1632,"rho":0.0826},{"account_id":"TH0123","grade":"D","sub_grade":"D5","dpd":90,"reachable":0,"balance_thb":928000.0,"p_pay":0.9461,"rate_if_pay":0.1316,"rho":0.0979},{"account_id":"TH0124","grade":"E","sub_grade":"E2","dpd":120,"reachable":0,"balance_thb":273400.0,"p_pay":0.7095,"rate_if_pay":0.1572,"rho":0.0778},{"account_id":"TH0125","grade":"C","sub_grade":"C1","dpd":90,"reachable":1,"balance_thb":461600.0,"p_pay":0.9764,"rate_if_pay":0.1194,"rho":0.0917},{"account_id":"TH0126","grade":"D","sub_grade":"D4","dpd":60,"reachable":1,"balance_thb":295000.0,"p_pay":0.7076,"rate_if_pay":0.1543,"rho":0.0968},{"account_id":"TH0127","grade":"C","sub_grade":"C1","dpd":90,"reachable":1,"balance_thb":181800.0,"p_pay":0.7657,"rate_if_pay":0.1578,"rho":0.095},{"account_id":"TH0128","grade":"G","sub_grade":"G4","dpd":30,"reachable":0,"balance_thb":968200.0,"p_pay":0.8057,"rate_if_pay":0.1355,"rho":0.1092},{"account_id":"TH0129","grade":"C","sub_grade":"C5","dpd":60,"reachable":1,"balance_thb":622800.0,"p_pay":0.7127,"rate_if_pay":0.1388,"rho":0.0877},{"account_id":"TH0130","grade":"D","sub_grade":"D1","dpd":90,"reachable":1,"balance_thb":310900.0,"p_pay":0.9117,"rate_if_pay":0.1383,"rho":0.0992},{"account_id":"TH0131","grade":"E","sub_grade":"E2","dpd":60,"reachable":0,"balance_thb":727000.0,"p_pay":0.7177,"rate_if_pay":0.1525,"rho":0.0971},{"account_id":"TH0132","grade":"E","sub_grade":"E3","dpd":180,"reachable":1,"balance_thb":532600.0,"p_pay":0.9829,"rate_if_pay":0.1667,"rho":0.0899},{"account_id":"TH0133","grade":"B","sub_grade":"B3","dpd":180,"reachable":1,"balance_thb":339400.0,"p_pay":0.9233,"rate_if_pay":0.1258,"rho":0.0638},{"account_id":"TH0134","grade":"C","sub_grade":"C2","dpd":180,"reachable":1,"balance_thb":66400.0,"p_pay":0.2945,"rate_if_pay":0.1634,"rho":0.0264},{"account_id":"TH0135","grade":"F","sub_grade":"F5","dpd":30,"reachable":1,"balance_thb":199600.0,"p_pay":0.9207,"rate_if_pay":0.1531,"rho":0.141},{"account_id":"TH0136","grade":"F","sub_grade":"F2","dpd":120,"reachable":1,"balance_thb":933900.0,"p_pay":0.7648,"rate_if_pay":0.1449,"rho":0.0773},{"account_id":"TH0137","grade":"C","sub_grade":"C1","dpd":30,"reachable":1,"balance_thb":324700.0,"p_pay":0.8078,"rate_if_pay":0.1588,"rho":0.1283},{"account_id":"TH0138","grade":"B","sub_grade":"B1","dpd":180,"reachable":1,"balance_thb":510700.0,"p_pay":0.7668,"rate_if_pay":0.1448,"rho":0.0609},{"account_id":"TH0139","grade":"C","sub_grade":"C1","dpd":30,"reachable":1,"balance_thb":887000.0,"p_pay":0.9179,"rate_if_pay":0.128,"rho":0.1175},{"account_id":"TH0140","grade":"D","sub_grade":"D3","dpd":60,"reachable":0,"balance_thb":543900.0,"p_pay":0.3125,"rate_if_pay":0.1367,"rho":0.0379},{"account_id":"TH0141","grade":"D","sub_grade":"D1","dpd":30,"reachable":1,"balance_thb":210800.0,"p_pay":0.6334,"rate_if_pay":0.1567,"rho":0.0993},{"account_id":"TH0142","grade":"E","sub_grade":"E1","dpd":60,"reachable":1,"balance_thb":86400.0,"p_pay":0.9301,"rate_if_pay":0.1104,"rho":0.0911},{"account_id":"TH0143","grade":"B","sub_grade":"B2","dpd":120,"reachable":1,"balance_thb":180800.0,"p_pay":0.5225,"rate_if_pay":0.1737,"rho":0.0633},{"account_id":"TH0144","grade":"E","sub_grade":"E5","dpd":30,"reachable":1,"balance_thb":568500.0,"p_pay":0.5205,"rate_if_pay":0.1434,"rho":0.0746},{"account_id":"TH0145","grade":"C","sub_grade":"C4","dpd":30,"reachable":1,"balance_thb":461200.0,"p_pay":0.1263,"rate_if_pay":0.1408,"rho":0.0178},{"account_id":"TH0146","grade":"C","sub_grade":"C4","dpd":120,"reachable":1,"balance_thb":465000.0,"p_pay":0.3479,"rate_if_pay":0.1416,"rho":0.0344},{"account_id":"TH0147","grade":"D","sub_grade":"D2","dpd":90,"reachable":1,"balance_thb":415900.0,"p_pay":0.6341,"rate_if_pay":0.1654,"rho":0.0825},{"account_id":"TH0148","grade":"B","sub_grade":"B2","dpd":60,"reachable":0,"balance_thb":328400.0,"p_pay":0.2259,"rate_if_pay":0.1595,"rho":0.032},{"account_id":"TH0149","grade":"B","sub_grade":"B4","dpd":30,"reachable":0,"balance_thb":171900.0,"p_pay":0.7921,"rate_if_pay":0.1633,"rho":0.1294},{"account_id":"TH0150","grade":"B","sub_grade":"B2","dpd":120,"reachable":1,"balance_thb":546600.0,"p_pay":0.8897,"rate_if_pay":0.1709,"rho":0.1061},{"account_id":"TH0151","grade":"F","sub_grade":"F1","dpd":30,"reachable":1,"balance_thb":624300.0,"p_pay":0.939,"rate_if_pay":0.1153,"rho":0.1083},{"account_id":"TH0152","grade":"D","sub_grade":"D4","dpd":90,"reachable":1,"balance_thb":254000.0,"p_pay":0.2312,"rate_if_pay":0.1653,"rho":0.0301},{"account_id":"TH0153","grade":"B","sub_grade":"B3","dpd":90,"reachable":1,"balance_thb":109400.0,"p_pay":0.771,"rate_if_pay":0.2236,"rho":0.1356},{"account_id":"TH0154","grade":"B","sub_grade":"B4","dpd":180,"reachable":1,"balance_thb":26300.0,"p_pay":0.9687,"rate_if_pay":0.1315,"rho":0.0699},{"account_id":"TH0155","grade":"C","sub_grade":"C4","dpd":90,"reachable":1,"balance_thb":357100.0,"p_pay":0.7474,"rate_if_pay":0.1758,"rho":0.1033},{"account_id":"TH0156","grade":"A","sub_grade":"A5","dpd":120,"reachable":1,"balance_thb":891300.0,"p_pay":0.6168,"rate_if_pay":0.1431,"rho":0.0616},{"account_id":"TH0157","grade":"A","sub_grade":"A5","dpd":60,"reachable":0,"balance_thb":115900.0,"p_pay":0.5749,"rate_if_pay":0.2063,"rho":0.1052},{"account_id":"TH0158","grade":"B","sub_grade":"B2","dpd":90,"reachable":1,"balance_thb":238700.0,"p_pay":0.3074,"rate_if_pay":0.1432,"rho":0.0346},{"account_id":"TH0159","grade":"D","sub_grade":"D1","dpd":120,"reachable":1,"balance_thb":778400.0,"p_pay":0.912,"rate_if_pay":0.1664,"rho":0.1059},{"account_id":"TH0160","grade":"E","sub_grade":"E5","dpd":120,"reachable":0,"balance_thb":408100.0,"p_pay":0.7188,"rate_if_pay":0.1427,"rho":0.0716},{"account_id":"TH0161","grade":"C","sub_grade":"C5","dpd":60,"reachable":1,"balance_thb":484100.0,"p_pay":0.7792,"rate_if_pay":0.1366,"rho":0.0944},{"account_id":"TH0162","grade":"B","sub_grade":"B4","dpd":120,"reachable":1,"balance_thb":185800.0,"p_pay":0.81,"rate_if_pay":0.233,"rho":0.1317},{"account_id":"TH0163","grade":"F","sub_grade":"F2","dpd":60,"reachable":1,"balance_thb":155900.0,"p_pay":0.9213,"rate_if_pay":0.1537,"rho":0.1256},{"account_id":"TH0164","grade":"G","sub_grade":"G2","dpd":30,"reachable":1,"balance_thb":773300.0,"p_pay":0.7037,"rate_if_pay":0.1679,"rho":0.1181},{"account_id":"TH0165","grade":"F","sub_grade":"F1","dpd":180,"reachable":0,"balance_thb":750100.0,"p_pay":0.8511,"rate_if_pay":0.1534,"rho":0.0717},{"account_id":"TH0166","grade":"E","sub_grade":"E4","dpd":60,"reachable":1,"balance_thb":956100.0,"p_pay":0.8189,"rate_if_pay":0.147,"rho":0.1067},{"account_id":"TH0167","grade":"D","sub_grade":"D5","dpd":120,"reachable":1,"balance_thb":502500.0,"p_pay":0.676,"rate_if_pay":0.1543,"rho":0.0728},{"account_id":"TH0168","grade":"C","sub_grade":"C5","dpd":90,"reachable":1,"balance_thb":252400.0,"p_pay":0.2196,"rate_if_pay":0.1398,"rho":0.0241},{"account_id":"TH0169","grade":"A","sub_grade":"A1","dpd":120,"reachable":1,"balance_thb":114900.0,"p_pay":0.4765,"rate_if_pay":0.1788,"rho":0.0594},{"account_id":"TH0170","grade":"E","sub_grade":"E1","dpd":120,"reachable":0,"balance_thb":281200.0,"p_pay":0.77,"rate_if_pay":0.142,"rho":0.0763},{"account_id":"TH0171","grade":"C","sub_grade":"C1","dpd":30,"reachable":1,"balance_thb":43300.0,"p_pay":0.3028,"rate_if_pay":0.1549,"rho":0.0469},{"account_id":"TH0172","grade":"E","sub_grade":"E1","dpd":30,"reachable":0,"balance_thb":433800.0,"p_pay":0.6233,"rate_if_pay":0.1554,"rho":0.0969},{"account_id":"TH0173","grade":"E","sub_grade":"E2","dpd":60,"reachable":1,"balance_thb":466200.0,"p_pay":0.6959,"rate_if_pay":0.1722,"rho":0.1063},{"account_id":"TH0174","grade":"D","sub_grade":"D5","dpd":60,"reachable":0,"balance_thb":380500.0,"p_pay":0.7428,"rate_if_pay":0.1601,"rho":0.1055},{"account_id":"TH0175","grade":"G","sub_grade":"G1","dpd":180,"reachable":1,"balance_thb":297900.0,"p_pay":0.5112,"rate_if_pay":0.1628,"rho":0.0457},{"account_id":"TH0176","grade":"B","sub_grade":"B2","dpd":60,"reachable":1,"balance_thb":354000.0,"p_pay":0.9418,"rate_if_pay":0.1617,"rho":0.135},{"account_id":"TH0177","grade":"B","sub_grade":"B4","dpd":120,"reachable":1,"balance_thb":242200.0,"p_pay":0.8091,"rate_if_pay":0.181,"rho":0.1022},{"account_id":"TH0178","grade":"F","sub_grade":"F1","dpd":30,"reachable":1,"balance_thb":974700.0,"p_pay":0.2566,"rate_if_pay":0.1424,"rho":0.0365},{"account_id":"TH0179","grade":"E","sub_grade":"E3","dpd":120,"reachable":1,"balance_thb":423500.0,"p_pay":0.7214,"rate_if_pay":0.1662,"rho":0.0837},{"account_id":"TH0180","grade":"E","sub_grade":"E2","dpd":60,"reachable":1,"balance_thb":181000.0,"p_pay":0.4011,"rate_if_pay":0.1493,"rho":0.0531},{"account_id":"TH0181","grade":"D","sub_grade":"D3","dpd":60,"reachable":1,"balance_thb":120600.0,"p_pay":0.8469,"rate_if_pay":0.1814,"rho":0.1363},{"account_id":"TH0182","grade":"C","sub_grade":"C1","dpd":30,"reachable":0,"balance_thb":180600.0,"p_pay":0.1252,"rate_if_pay":0.1375,"rho":0.0172},{"account_id":"TH0183","grade":"G","sub_grade":"G2","dpd":30,"reachable":0,"balance_thb":635600.0,"p_pay":0.9773,"rate_if_pay":0.0814,"rho":0.0795},{"account_id":"TH0184","grade":"C","sub_grade":"C2","dpd":90,"reachable":1,"balance_thb":230900.0,"p_pay":0.5585,"rate_if_pay":0.1439,"rho":0.0632},{"account_id":"TH0185","grade":"F","sub_grade":"F4","dpd":120,"reachable":1,"balance_thb":456400.0,"p_pay":0.7783,"rate_if_pay":0.1612,"rho":0.0875},{"account_id":"TH0186","grade":"C","sub_grade":"C2","dpd":90,"reachable":1,"balance_thb":477400.0,"p_pay":0.7469,"rate_if_pay":0.1388,"rho":0.0816},{"account_id":"TH0187","grade":"D","sub_grade":"D1","dpd":120,"reachable":1,"balance_thb":241100.0,"p_pay":0.9356,"rate_if_pay":0.1205,"rho":0.0786},{"account_id":"TH0188","grade":"D","sub_grade":"D3","dpd":90,"reachable":1,"balance_thb":185500.0,"p_pay":0.1657,"rate_if_pay":0.1427,"rho":0.0186},{"account_id":"TH0189","grade":"C","sub_grade":"C4","dpd":30,"reachable":1,"balance_thb":287700.0,"p_pay":0.594,"rate_if_pay":0.1513,"rho":0.0899},{"account_id":"TH0190","grade":"B","sub_grade":"B5","dpd":60,"reachable":1,"balance_thb":329300.0,"p_pay":0.7713,"rate_if_pay":0.1504,"rho":0.1029},{"account_id":"TH0191","grade":"C","sub_grade":"C4","dpd":180,"reachable":1,"balance_thb":415300.0,"p_pay":0.5403,"rate_if_pay":0.1395,"rho":0.0414},{"account_id":"TH0192","grade":"D","sub_grade":"D5","dpd":60,"reachable":1,"balance_thb":250500.0,"p_pay":0.6025,"rate_if_pay":0.1606,"rho":0.0858},{"account_id":"TH0193","grade":"A","sub_grade":"A5","dpd":120,"reachable":1,"balance_thb":714100.0,"p_pay":0.981,"rate_if_pay":0.0933,"rho":0.0639},{"account_id":"TH0194","grade":"A","sub_grade":"A5","dpd":30,"reachable":0,"balance_thb":51400.0,"p_pay":0.4312,"rate_if_pay":0.23,"rho":0.0992},{"account_id":"TH0195","grade":"B","sub_grade":"B4","dpd":90,"reachable":1,"balance_thb":192900.0,"p_pay":0.7928,"rate_if_pay":0.1595,"rho":0.0995},{"account_id":"TH0196","grade":"B","sub_grade":"B3","dpd":60,"reachable":1,"balance_thb":181300.0,"p_pay":0.6417,"rate_if_pay":0.16,"rho":0.0911},{"account_id":"TH0197","grade":"B","sub_grade":"B2","dpd":180,"reachable":1,"balance_thb":559100.0,"p_pay":0.1295,"rate_if_pay":0.1427,"rho":0.0101},{"account_id":"TH0198","grade":"D","sub_grade":"D2","dpd":60,"reachable":0,"balance_thb":926700.0,"p_pay":0.105,"rate_if_pay":0.1281,"rho":0.0119},{"account_id":"TH0199","grade":"E","sub_grade":"E4","dpd":120,"reachable":1,"balance_thb":700600.0,"p_pay":0.7605,"rate_if_pay":0.1773,"rho":0.0941},{"account_id":"TH0200","grade":"E","sub_grade":"E5","dpd":120,"reachable":0,"balance_thb":258500.0,"p_pay":0.5611,"rate_if_pay":0.1599,"rho":0.0626},{"account_id":"TH0201","grade":"G","sub_grade":"G2","dpd":30,"reachable":1,"balance_thb":44300.0,"p_pay":0.5845,"rate_if_pay":0.2154,"rho":0.1259},{"account_id":"TH0202","grade":"G","sub_grade":"G1","dpd":30,"reachable":1,"balance_thb":857100.0,"p_pay":0.7483,"rate_if_pay":0.1532,"rho":0.1146},{"account_id":"TH0203","grade":"D","sub_grade":"D3","dpd":180,"reachable":1,"balance_thb":222100.0,"p_pay":0.3188,"rate_if_pay":0.1547,"rho":0.0271},{"account_id":"TH0204","grade":"E","sub_grade":"E3","dpd":120,"reachable":1,"balance_thb":615500.0,"p_pay":0.677,"rate_if_pay":0.1509,"rho":0.0713},{"account_id":"TH0205","grade":"G","sub_grade":"G2","dpd":120,"reachable":0,"balance_thb":300600.0,"p_pay":0.5148,"rate_if_pay":0.1319,"rho":0.0474},{"account_id":"TH0206","grade":"E","sub_grade":"E3","dpd":60,"reachable":1,"balance_thb":507300.0,"p_pay":0.6337,"rate_if_pay":0.1493,"rho":0.0839},{"account_id":"TH0207","grade":"B","sub_grade":"B3","dpd":180,"reachable":1,"balance_thb":825500.0,"p_pay":0.2962,"rate_if_pay":0.1619,"rho":0.0263},{"account_id":"TH0208","grade":"C","sub_grade":"C5","dpd":60,"reachable":1,"balance_thb":187100.0,"p_pay":0.4039,"rate_if_pay":0.1673,"rho":0.0599},{"account_id":"TH0209","grade":"E","sub_grade":"E2","dpd":120,"reachable":1,"balance_thb":666300.0,"p_pay":0.8181,"rate_if_pay":0.1762,"rho":0.1005},{"account_id":"TH0210","grade":"D","sub_grade":"D2","dpd":180,"reachable":1,"balance_thb":197300.0,"p_pay":0.8176,"rate_if_pay":0.1477,"rho":0.0663},{"account_id":"TH0211","grade":"E","sub_grade":"E1","dpd":90,"reachable":1,"balance_thb":411600.0,"p_pay":0.7616,"rate_if_pay":0.1917,"rho":0.1149},{"account_id":"TH0212","grade":"E","sub_grade":"E1","dpd":90,"reachable":1,"balance_thb":165200.0,"p_pay":0.3814,"rate_if_pay":0.1528,"rho":0.0458},{"account_id":"TH0213","grade":"C","sub_grade":"C5","dpd":120,"reachable":1,"balance_thb":315200.0,"p_pay":0.7493,"rate_if_pay":0.153,"rho":0.08},{"account_id":"TH0214","grade":"C","sub_grade":"C5","dpd":90,"reachable":1,"balance_thb":579900.0,"p_pay":0.6332,"rate_if_pay":0.1465,"rho":0.073},{"account_id":"TH0215","grade":"B","sub_grade":"B2","dpd":90,"reachable":1,"balance_thb":128400.0,"p_pay":0.772,"rate_if_pay":0.2487,"rho":0.151},{"account_id":"TH0216","grade":"F","sub_grade":"F1","dpd":60,"reachable":1,"balance_thb":1017200.0,"p_pay":0.7544,"rate_if_pay":0.1712,"rho":0.1146},{"account_id":"TH0217","grade":"E","sub_grade":"E3","dpd":120,"reachable":0,"balance_thb":425400.0,"p_pay":0.743,"rate_if_pay":0.1583,"rho":0.082},{"account_id":"TH0218","grade":"D","sub_grade":"D2","dpd":90,"reachable":1,"balance_thb":191900.0,"p_pay":0.7241,"rate_if_pay":0.1657,"rho":0.0944},{"account_id":"TH0219","grade":"E","sub_grade":"E1","dpd":90,"reachable":1,"balance_thb":127100.0,"p_pay":0.7883,"rate_if_pay":0.1604,"rho":0.0995},{"account_id":"TH0220","grade":"B","sub_grade":"B4","dpd":30,"reachable":0,"balance_thb":115900.0,"p_pay":0.2992,"rate_if_pay":0.1543,"rho":0.0462},{"account_id":"TH0221","grade":"G","sub_grade":"G2","dpd":60,"reachable":1,"balance_thb":228600.0,"p_pay":0.7143,"rate_if_pay":0.1732,"rho":0.1097},{"account_id":"TH0222","grade":"B","sub_grade":"B4","dpd":30,"reachable":1,"balance_thb":42700.0,"p_pay":0.5504,"rate_if_pay":0.1885,"rho":0.1037},{"account_id":"TH0223","grade":"D","sub_grade":"D5","dpd":180,"reachable":1,"balance_thb":439200.0,"p_pay":0.6893,"rate_if_pay":0.181,"rho":0.0685},{"account_id":"TH0224","grade":"D","sub_grade":"D5","dpd":120,"reachable":1,"balance_thb":1023900.0,"p_pay":0.4533,"rate_if_pay":0.1446,"rho":0.0457},{"account_id":"TH0225","grade":"E","sub_grade":"E1","dpd":60,"reachable":1,"balance_thb":318300.0,"p_pay":0.4838,"rate_if_pay":0.1515,"rho":0.065},{"account_id":"TH0226","grade":"C","sub_grade":"C1","dpd":90,"reachable":1,"balance_thb":219000.0,"p_pay":0.4243,"rate_if_pay":0.1647,"rho":0.055},{"account_id":"TH0227","grade":"G","sub_grade":"G2","dpd":90,"reachable":0,"balance_thb":1136800.0,"p_pay":0.7145,"rate_if_pay":0.1492,"rho":0.0839},{"account_id":"TH0228","grade":"E","sub_grade":"E5","dpd":60,"reachable":1,"balance_thb":211800.0,"p_pay":0.6295,"rate_if_pay":0.1836,"rho":0.1025},{"account_id":"TH0229","grade":"D","sub_grade":"D4","dpd":90,"reachable":1,"balance_thb":388900.0,"p_pay":0.7181,"rate_if_pay":0.1906,"rho":0.1077},{"account_id":"TH0230","grade":"C","sub_grade":"C2","dpd":120,"reachable":1,"balance_thb":91800.0,"p_pay":0.7524,"rate_if_pay":0.1709,"rho":0.0897},{"account_id":"TH0231","grade":"D","sub_grade":"D3","dpd":30,"reachable":1,"balance_thb":795200.0,"p_pay":0.859,"rate_if_pay":0.1529,"rho":0.1313},{"account_id":"TH0232","grade":"B","sub_grade":"B5","dpd":90,"reachable":0,"balance_thb":224100.0,"p_pay":0.8524,"rate_if_pay":0.1969,"rho":0.132},{"account_id":"TH0233","grade":"B","sub_grade":"B4","dpd":180,"reachable":1,"balance_thb":25700.0,"p_pay":0.4092,"rate_if_pay":0.2211,"rho":0.0497},{"account_id":"TH0234","grade":"A","sub_grade":"A2","dpd":180,"reachable":1,"balance_thb":271400.0,"p_pay":0.538,"rate_if_pay":0.2027,"rho":0.0598},{"account_id":"TH0235","grade":"D","sub_grade":"D2","dpd":60,"reachable":1,"balance_thb":591300.0,"p_pay":0.6104,"rate_if_pay":0.1585,"rho":0.0858},{"account_id":"TH0236","grade":"F","sub_grade":"F2","dpd":30,"reachable":0,"balance_thb":274000.0,"p_pay":0.7058,"rate_if_pay":0.1495,"rho":0.1055},{"account_id":"TH0237","grade":"C","sub_grade":"C4","dpd":60,"reachable":1,"balance_thb":252800.0,"p_pay":0.5016,"rate_if_pay":0.1394,"rho":0.062},{"account_id":"TH0238","grade":"D","sub_grade":"D5","dpd":60,"reachable":1,"balance_thb":343800.0,"p_pay":0.7599,"rate_if_pay":0.1694,"rho":0.1142},{"account_id":"TH0239","grade":"D","sub_grade":"D1","dpd":180,"reachable":1,"balance_thb":389700.0,"p_pay":0.5747,"rate_if_pay":0.1427,"rho":0.045},{"account_id":"TH0240","grade":"C","sub_grade":"C4","dpd":30,"reachable":0,"balance_thb":130600.0,"p_pay":0.7533,"rate_if_pay":0.1713,"rho":0.129},{"account_id":"TH0241","grade":"A","sub_grade":"A4","dpd":120,"reachable":0,"balance_thb":52100.0,"p_pay":0.6663,"rate_if_pay":0.1913,"rho":0.0889},{"account_id":"TH0242","grade":"F","sub_grade":"F4","dpd":60,"reachable":0,"balance_thb":654800.0,"p_pay":0.7437,"rate_if_pay":0.1399,"rho":0.0923},{"account_id":"TH0243","grade":"B","sub_grade":"B3","dpd":30,"reachable":1,"balance_thb":153400.0,"p_pay":0.9786,"rate_if_pay":0.0738,"rho":0.0722},{"account_id":"TH0244","grade":"D","sub_grade":"D3","dpd":30,"reachable":1,"balance_thb":795900.0,"p_pay":0.535,"rate_if_pay":0.1549,"rho":0.0829},{"account_id":"TH0245","grade":"D","sub_grade":"D5","dpd":30,"reachable":0,"balance_thb":112800.0,"p_pay":0.4386,"rate_if_pay":0.1673,"rho":0.0734},{"account_id":"TH0246","grade":"C","sub_grade":"C3","dpd":30,"reachable":1,"balance_thb":852900.0,"p_pay":0.649,"rate_if_pay":0.1562,"rho":0.1013},{"account_id":"TH0247","grade":"F","sub_grade":"F3","dpd":30,"reachable":1,"balance_thb":734300.0,"p_pay":0.4108,"rate_if_pay":0.1442,"rho":0.0592},{"account_id":"TH0248","grade":"C","sub_grade":"C5","dpd":90,"reachable":1,"balance_thb":936800.0,"p_pay":0.8474,"rate_if_pay":0.1536,"rho":0.1024},{"account_id":"TH0249","grade":"C","sub_grade":"C5","dpd":30,"reachable":1,"balance_thb":41000.0,"p_pay":0.6536,"rate_if_pay":0.1709,"rho":0.1117},{"account_id":"TH0250","grade":"E","sub_grade":"E1","dpd":60,"reachable":1,"balance_thb":959000.0,"p_pay":0.843,"rate_if_pay":0.1732,"rho":0.1295},{"account_id":"TH0251","grade":"C","sub_grade":"C5","dpd":30,"reachable":1,"balance_thb":359200.0,"p_pay":0.6862,"rate_if_pay":0.1594,"rho":0.1094},{"account_id":"TH0252","grade":"C","sub_grade":"C1","dpd":120,"reachable":1,"balance_thb":895900.0,"p_pay":0.8087,"rate_if_pay":0.1455,"rho":0.0821},{"account_id":"TH0253","grade":"D","sub_grade":"D2","dpd":60,"reachable":0,"balance_thb":322300.0,"p_pay":0.7559,"rate_if_pay":0.1919,"rho":0.1286},{"account_id":"TH0254","grade":"C","sub_grade":"C5","dpd":90,"reachable":1,"balance_thb":399900.0,"p_pay":0.2786,"rate_if_pay":0.1455,"rho":0.0319},{"account_id":"TH0255","grade":"A","sub_grade":"A1","dpd":90,"reachable":0,"balance_thb":506900.0,"p_pay":0.5374,"rate_if_pay":0.1837,"rho":0.0776},{"account_id":"TH0256","grade":"B","sub_grade":"B4","dpd":60,"reachable":1,"balance_thb":270100.0,"p_pay":0.8302,"rate_if_pay":0.1451,"rho":0.1068},{"account_id":"TH0257","grade":"B","sub_grade":"B2","dpd":30,"reachable":1,"balance_thb":89400.0,"p_pay":0.3657,"rate_if_pay":0.1696,"rho":0.062},{"account_id":"TH0258","grade":"C","sub_grade":"C2","dpd":60,"reachable":1,"balance_thb":269100.0,"p_pay":0.9749,"rate_if_pay":0.1289,"rho":0.1114},{"account_id":"TH0259","grade":"B","sub_grade":"B3","dpd":30,"reachable":1,"balance_thb":84600.0,"p_pay":0.9941,"rate_if_pay":0.0617,"rho":0.0613},{"account_id":"TH0260","grade":"E","sub_grade":"E1","dpd":180,"reachable":0,"balance_thb":1077000.0,"p_pay":0.7724,"rate_if_pay":0.163,"rho":0.0691},{"account_id":"TH0261","grade":"F","sub_grade":"F1","dpd":30,"reachable":0,"balance_thb":566000.0,"p_pay":0.7756,"rate_if_pay":0.1567,"rho":0.1215},{"account_id":"TH0262","grade":"D","sub_grade":"D1","dpd":30,"reachable":0,"balance_thb":285100.0,"p_pay":0.9127,"rate_if_pay":0.1207,"rho":0.1102},{"account_id":"TH0263","grade":"C","sub_grade":"C5","dpd":30,"reachable":1,"balance_thb":735900.0,"p_pay":0.2071,"rate_if_pay":0.1462,"rho":0.0303},{"account_id":"TH0264","grade":"A","sub_grade":"A5","dpd":180,"reachable":1,"balance_thb":544300.0,"p_pay":0.6461,"rate_if_pay":0.1889,"rho":0.067},{"account_id":"TH0265","grade":"A","sub_grade":"A4","dpd":30,"reachable":1,"balance_thb":131600.0,"p_pay":0.7953,"rate_if_pay":0.3089,"rho":0.2457},{"account_id":"TH0266","grade":"D","sub_grade":"D1","dpd":30,"reachable":1,"balance_thb":203800.0,"p_pay":0.4909,"rate_if_pay":0.1855,"rho":0.091},{"account_id":"TH0267","grade":"C","sub_grade":"C3","dpd":60,"reachable":1,"balance_thb":1258000.0,"p_pay":0.8332,"rate_if_pay":0.1531,"rho":0.1132},{"account_id":"TH0268","grade":"E","sub_grade":"E3","dpd":180,"reachable":0,"balance_thb":758100.0,"p_pay":0.6707,"rate_if_pay":0.1536,"rho":0.0565},{"account_id":"TH0269","grade":"C","sub_grade":"C1","dpd":60,"reachable":1,"balance_thb":29200.0,"p_pay":0.9142,"rate_if_pay":0.1385,"rho":0.1123},{"account_id":"TH0270","grade":"F","sub_grade":"F1","dpd":60,"reachable":1,"balance_thb":661000.0,"p_pay":0.799,"rate_if_pay":0.177,"rho":0.1254},{"account_id":"TH0271","grade":"D","sub_grade":"D4","dpd":30,"reachable":1,"balance_thb":154200.0,"p_pay":0.4206,"rate_if_pay":0.1438,"rho":0.0605},{"account_id":"TH0272","grade":"E","sub_grade":"E1","dpd":60,"reachable":1,"balance_thb":331700.0,"p_pay":0.202,"rate_if_pay":0.1512,"rho":0.0271},{"account_id":"TH0273","grade":"D","sub_grade":"D1","dpd":90,"reachable":1,"balance_thb":568400.0,"p_pay":0.6917,"rate_if_pay":0.1509,"rho":0.0821},{"account_id":"TH0274","grade":"B","sub_grade":"B2","dpd":60,"reachable":1,"balance_thb":514200.0,"p_pay":0.7707,"rate_if_pay":0.1772,"rho":0.1211},{"account_id":"TH0275","grade":"D","sub_grade":"D5","dpd":30,"reachable":1,"balance_thb":259200.0,"p_pay":0.406,"rate_if_pay":0.1553,"rho":0.0631},{"account_id":"TH0276","grade":"D","sub_grade":"D3","dpd":30,"reachable":1,"balance_thb":380600.0,"p_pay":0.6738,"rate_if_pay":0.144,"rho":0.097},{"account_id":"TH0277","grade":"D","sub_grade":"D2","dpd":60,"reachable":1,"balance_thb":240700.0,"p_pay":0.7199,"rate_if_pay":0.1635,"rho":0.1044},{"account_id":"TH0278","grade":"D","sub_grade":"D3","dpd":30,"reachable":1,"balance_thb":126200.0,"p_pay":0.7309,"rate_if_pay":0.1908,"rho":0.1395},{"account_id":"TH0279","grade":"C","sub_grade":"C1","dpd":180,"reachable":0,"balance_thb":239400.0,"p_pay":0.7019,"rate_if_pay":0.1402,"rho":0.054},{"account_id":"TH0280","grade":"B","sub_grade":"B3","dpd":120,"reachable":0,"balance_thb":529900.0,"p_pay":0.805,"rate_if_pay":0.1667,"rho":0.0936},{"account_id":"TH0281","grade":"E","sub_grade":"E4","dpd":90,"reachable":1,"balance_thb":311500.0,"p_pay":0.6789,"rate_if_pay":0.1651,"rho":0.0882},{"account_id":"TH0282","grade":"C","sub_grade":"C1","dpd":60,"reachable":1,"balance_thb":258600.0,"p_pay":0.6581,"rate_if_pay":0.1593,"rho":0.093},{"account_id":"TH0283","grade":"A","sub_grade":"A2","dpd":60,"reachable":1,"balance_thb":81800.0,"p_pay":0.634,"rate_if_pay":0.21,"rho":0.1181},{"account_id":"TH0284","grade":"E","sub_grade":"E4","dpd":120,"reachable":1,"balance_thb":1108700.0,"p_pay":0.8051,"rate_if_pay":0.1488,"rho":0.0836},{"account_id":"TH0285","grade":"C","sub_grade":"C2","dpd":30,"reachable":1,"balance_thb":403200.0,"p_pay":0.721,"rate_if_pay":0.1523,"rho":0.1098},{"account_id":"TH0286","grade":"D","sub_grade":"D4","dpd":90,"reachable":1,"balance_thb":861900.0,"p_pay":0.7789,"rate_if_pay":0.1463,"rho":0.0896},{"account_id":"TH0287","grade":"B","sub_grade":"B3","dpd":30,"reachable":1,"balance_thb":393200.0,"p_pay":0.8176,"rate_if_pay":0.1726,"rho":0.1411},{"account_id":"TH0288","grade":"D","sub_grade":"D3","dpd":60,"reachable":1,"balance_thb":1080700.0,"p_pay":0.808,"rate_if_pay":0.1731,"rho":0.124},{"account_id":"TH0289","grade":"E","sub_grade":"E4","dpd":120,"reachable":1,"balance_thb":525000.0,"p_pay":0.8048,"rate_if_pay":0.1549,"rho":0.087},{"account_id":"TH0290","grade":"B","sub_grade":"B2","dpd":30,"reachable":1,"balance_thb":103800.0,"p_pay":0.6149,"rate_if_pay":0.1674,"rho":0.1029},{"account_id":"TH0291","grade":"C","sub_grade":"C1","dpd":60,"reachable":1,"balance_thb":155000.0,"p_pay":0.7451,"rate_if_pay":0.1713,"rho":0.1132},{"account_id":"TH0292","grade":"A","sub_grade":"A3","dpd":90,"reachable":1,"balance_thb":304600.0,"p_pay":0.4863,"rate_if_pay":0.2371,"rho":0.0907},{"account_id":"TH0293","grade":"E","sub_grade":"E1","dpd":180,"reachable":0,"balance_thb":504500.0,"p_pay":0.6189,"rate_if_pay":0.1398,"rho":0.0475},{"account_id":"TH0294","grade":"C","sub_grade":"C2","dpd":30,"reachable":1,"balance_thb":441100.0,"p_pay":0.6744,"rate_if_pay":0.168,"rho":0.1133},{"account_id":"TH0295","grade":"E","sub_grade":"E4","dpd":60,"reachable":1,"balance_thb":353500.0,"p_pay":0.7055,"rate_if_pay":0.1616,"rho":0.1012},{"account_id":"TH0296","grade":"E","sub_grade":"E3","dpd":90,"reachable":1,"balance_thb":392200.0,"p_pay":0.7519,"rate_if_pay":0.1546,"rho":0.0914},{"account_id":"TH0297","grade":"C","sub_grade":"C2","dpd":60,"reachable":0,"balance_thb":744200.0,"p_pay":0.7008,"rate_if_pay":0.1579,"rho":0.0981},{"account_id":"TH0298","grade":"F","sub_grade":"F2","dpd":30,"reachable":1,"balance_thb":555600.0,"p_pay":0.7289,"rate_if_pay":0.1394,"rho":0.1016},{"account_id":"TH0299","grade":"F","sub_grade":"F4","dpd":30,"reachable":0,"balance_thb":493500.0,"p_pay":0.9827,"rate_if_pay":0.0939,"rho":0.0923},{"account_id":"TH0300","grade":"E","sub_grade":"E2","dpd":30,"reachable":1,"balance_thb":785600.0,"p_pay":0.7607,"rate_if_pay":0.1635,"rho":0.1243}],"strategies":[{"key":"none","name":"No action / self-cure","lift":0.3,"cost":0,"cost_pct":0.0,"commission":0.0,"hours":0.0},{"key":"sms","name":"SMS + LINE OA reminder","lift":0.55,"cost":25,"cost_pct":0.0,"commission":0.0,"hours":0.0},{"key":"call","name":"In-house call center","lift":1.0,"cost":350,"cost_pct":0.0,"commission":0.0,"hours":0.75},{"key":"field","name":"Field collector visit","lift":1.4,"cost":1800,"cost_pct":0.0,"commission":0.0,"hours":0.0},{"key":"agency","name":"External collection agency","lift":1.7,"cost":500,"cost_pct":0.0,"commission":0.25,"hours":0.0},{"key":"legal","name":"Legal action (law firm)","lift":2.3,"cost":8000,"cost_pct":0.02,"commission":0.0,"hours":0.0}],"cfg":{"budget":150000,"call_hours":12.0,"field_slots":5,"hard_cap":10,"legal_retainer":40000,"legal_min_cases":3,"legal_min_balance":100000,"must_act_dpd":90,"unreachable_factor":0.4,"rate_cap":0.9,"strategy_priority":[1.0,1.0,1.0,1.0,1.0,1.0],"account_priority":"none"},"model":{"n_defaulted_used":260640,"fx_thb_per_usd":33.0,"classifier_auc":0.766,"classifier_auc_grade_only":0.5299,"classifier_brier":0.1722,"rate_mae_given_recovered":0.0767,"expected_rate_mae_all":0.0811,"mean_actual_rate":0.1061,"mean_predicted_rate":0.1061,"pool_size":300,"pool_grade_counts":{"A":25,"B":50,"C":75,"D":65,"E":45,"F":25,"G":15},"N30_total_balance_thb":9037800.0,"grade_profile":[{"grade":"A","n":13621,"mean_ead_thb":268142,"p_recovered":0.5937,"mean_rate":0.1035},{"grade":"B","n":50640,"mean_ead_thb":287813,"p_recovered":0.6615,"mean_rate":0.1048},{"grade":"C","n":82763,"mean_ead_thb":342003,"p_recovered":0.6763,"mean_rate":0.1052},{"grade":"D","n":59324,"mean_ead_thb":391807,"p_recovered":0.6832,"mean_rate":0.106},{"grade":"E","n":35419,"mean_ead_thb":468807,"p_recovered":0.7009,"mean_rate":0.1092},{"grade":"F","n":14323,"mean_ead_thb":531779,"p_recovered":0.7244,"mean_rate":0.1123},{"grade":"G","n":4550,"mean_ead_thb":576353,"p_recovered":0.7215,"mean_rate":0.1111}]},"python":1099661.34325}</script>
+<script id="payload" type="application/json">{"accounts":[{"account_id":"TH0001","grade":"B","sub_grade":"B5","dpd":60,"reachable":1,"balance_thb":154000.0,"p_pay":0.836,"rate_if_pay":0.178,"rho":0.132},{"account_id":"TH0002","grade":"A","sub_grade":"A5","dpd":120,"reachable":1,"balance_thb":101900.0,"p_pay":0.2804,"rate_if_pay":0.1583,"rho":0.031},{"account_id":"TH0003","grade":"D","sub_grade":"D2","dpd":90,"reachable":1,"balance_thb":123900.0,"p_pay":0.4616,"rate_if_pay":0.1782,"rho":0.0647},{"account_id":"TH0004","grade":"D","sub_grade":"D2","dpd":180,"reachable":1,"balance_thb":435200.0,"p_pay":0.7612,"rate_if_pay":0.1537,"rho":0.0642},{"account_id":"TH0005","grade":"C","sub_grade":"C3","dpd":60,"reachable":1,"balance_thb":94000.0,"p_pay":0.644,"rate_if_pay":0.1663,"rho":0.095},{"account_id":"TH0006","grade":"C","sub_grade":"C3","dpd":120,"reachable":1,"balance_thb":356800.0,"p_pay":0.9297,"rate_if_pay":0.1366,"rho":0.0886},{"account_id":"TH0007","grade":"D","sub_grade":"D1","dpd":180,"reachable":1,"balance_thb":154300.0,"p_pay":0.1493,"rate_if_pay":0.138,"rho":0.0113},{"account_id":"TH0008","grade":"D","sub_grade":"D1","dpd":60,"reachable":0,"balance_thb":199800.0,"p_pay":0.9926,"rate_if_pay":0.0961,"rho":0.0846},{"account_id":"TH0009","grade":"F","sub_grade":"F4","dpd":90,"reachable":1,"balance_thb":891600.0,"p_pay":0.7045,"rate_if_pay":0.155,"rho":0.0859},{"account_id":"TH0010","grade":"D","sub_grade":"D4","dpd":90,"reachable":1,"balance_thb":493500.0,"p_pay":0.8183,"rate_if_pay":0.1438,"rho":0.0926},{"account_id":"TH0011","grade":"C","sub_grade":"C5","dpd":60,"reachable":1,"balance_thb":177700.0,"p_pay":0.1073,"rate_if_pay":0.156,"rho":0.0148},{"account_id":"TH0012","grade":"D","sub_grade":"D3","dpd":60,"reachable":0,"balance_thb":421600.0,"p_pay":0.7752,"rate_if_pay":0.1519,"rho":0.1044},{"account_id":"TH0013","grade":"G","sub_grade":"G1","dpd":180,"reachable":0,"balance_thb":330000.0,"p_pay":0.6512,"rate_if_pay":0.158,"rho":0.0565},{"account_id":"TH0014","grade":"D","sub_grade":"D1","dpd":90,"reachable":1,"balance_thb":424000.0,"p_pay":0.4707,"rate_if_pay":0.1615,"rho":0.0598},{"account_id":"TH0015","grade":"C","sub_grade":"C5","dpd":30,"reachable":1,"balance_thb":208600.0,"p_pay":0.8469,"rate_if_pay":0.1482,"rho":0.1255},{"account_id":"TH0016","grade":"A","sub_grade":"A3","dpd":120,"reachable":1,"balance_thb":41700.0,"p_pay":0.0978,"rate_if_pay":0.1988,"rho":0.0136},{"account_id":"TH0017","grade":"B","sub_grade":"B1","dpd":60,"reachable":1,"balance_thb":16600.0,"p_pay":0.6002,"rate_if_pay":0.2386,"rho":0.127},{"account_id":"TH0018","grade":"E","sub_grade":"E4","dpd":30,"reachable":0,"balance_thb":658200.0,"p_pay":0.8118,"rate_if_pay":0.1592,"rho":0.1293},{"account_id":"TH0019","grade":"C","sub_grade":"C1","dpd":60,"reachable":1,"balance_thb":191600.0,"p_pay":0.7884,"rate_if_pay":0.1473,"rho":0.103},{"account_id":"TH0020","grade":"B","sub_grade":"B2","dpd":90,"reachable":1,"balance_thb":176600.0,"p_pay":0.8301,"rate_if_pay":0.254,"rho":0.1659},{"account_id":"TH0021","grade":"C","sub_grade":"C1","dpd":180,"reachable":0,"balance_thb":891100.0,"p_pay":0.3392,"rate_if_pay":0.1338,"rho":0.0249},{"account_id":"TH0022","grade":"B","sub_grade":"B5","dpd":60,"reachable":1,"balance_thb":118300.0,"p_pay":0.7216,"rate_if_pay":0.1904,"rho":0.1219},{"account_id":"TH0023","grade":"A","sub_grade":"A3","dpd":60,"reachable":1,"balance_thb":128200.0,"p_pay":0.6624,"rate_if_pay":0.1825,"rho":0.1072},{"account_id":"TH0024","grade":"G","sub_grade":"G1","dpd":30,"reachable":0,"balance_thb":492300.0,"p_pay":0.843,"rate_if_pay":0.1369,"rho":0.1154},{"account_id":"TH0025","grade":"D","sub_grade":"D2","dpd":120,"reachable":1,"balance_thb":365200.0,"p_pay":0.7313,"rate_if_pay":0.1517,"rho":0.0774},{"account_id":"TH0026","grade":"E","sub_grade":"E3","dpd":30,"reachable":1,"balance_thb":338800.0,"p_pay":0.7643,"rate_if_pay":0.1729,"rho":0.1321},{"account_id":"TH0027","grade":"E","sub_grade":"E1","dpd":90,"reachable":1,"balance_thb":386900.0,"p_pay":0.6668,"rate_if_pay":0.1501,"rho":0.0787},{"account_id":"TH0028","grade":"E","sub_grade":"E1","dpd":90,"reachable":1,"balance_thb":310000.0,"p_pay":0.7363,"rate_if_pay":0.169,"rho":0.0979},{"account_id":"TH0029","grade":"A","sub_grade":"A1","dpd":30,"reachable":0,"balance_thb":83400.0,"p_pay":0.2413,"rate_if_pay":0.1755,"rho":0.0423},{"account_id":"TH0030","grade":"C","sub_grade":"C3","dpd":120,"reachable":1,"balance_thb":272000.0,"p_pay":0.7715,"rate_if_pay":0.1778,"rho":0.0957},{"account_id":"TH0031","grade":"E","sub_grade":"E3","dpd":180,"reachable":1,"balance_thb":293400.0,"p_pay":0.7281,"rate_if_pay":0.1495,"rho":0.0597},{"account_id":"TH0032","grade":"C","sub_grade":"C1","dpd":120,"reachable":1,"balance_thb":489000.0,"p_pay":0.3543,"rate_if_pay":0.1373,"rho":0.034},{"account_id":"TH0033","grade":"C","sub_grade":"C5","dpd":60,"reachable":1,"balance_thb":211200.0,"p_pay":0.9306,"rate_if_pay":0.1102,"rho":0.091},{"account_id":"TH0034","grade":"F","sub_grade":"F2","dpd":30,"reachable":0,"balance_thb":1064700.0,"p_pay":0.7803,"rate_if_pay":0.1558,"rho":0.1216},{"account_id":"TH0035","grade":"F","sub_grade":"F1","dpd":120,"reachable":1,"balance_thb":124200.0,"p_pay":0.6932,"rate_if_pay":0.1771,"rho":0.0856},{"account_id":"TH0036","grade":"C","sub_grade":"C1","dpd":60,"reachable":1,"balance_thb":99700.0,"p_pay":0.7448,"rate_if_pay":0.1512,"rho":0.0999},{"account_id":"TH0037","grade":"C","sub_grade":"C3","dpd":60,"reachable":1,"balance_thb":138000.0,"p_pay":0.9074,"rate_if_pay":0.1268,"rho":0.1021},{"account_id":"TH0038","grade":"A","sub_grade":"A2","dpd":90,"reachable":1,"balance_thb":262600.0,"p_pay":0.2316,"rate_if_pay":0.1573,"rho":0.0287},{"account_id":"TH0039","grade":"C","sub_grade":"C3","dpd":90,"reachable":1,"balance_thb":446800.0,"p_pay":0.9279,"rate_if_pay":0.1558,"rho":0.1137},{"account_id":"TH0040","grade":"D","sub_grade":"D3","dpd":30,"reachable":1,"balance_thb":675100.0,"p_pay":0.63,"rate_if_pay":0.1424,"rho":0.0897},{"account_id":"TH0041","grade":"E","sub_grade":"E1","dpd":180,"reachable":1,"balance_thb":1061700.0,"p_pay":0.7593,"rate_if_pay":0.1439,"rho":0.06},{"account_id":"TH0042","grade":"A","sub_grade":"A4","dpd":120,"reachable":1,"balance_thb":99400.0,"p_pay":0.9782,"rate_if_pay":0.1044,"rho":0.0712},{"account_id":"TH0043","grade":"C","sub_grade":"C3","dpd":120,"reachable":1,"balance_thb":272300.0,"p_pay":0.2434,"rate_if_pay":0.1542,"rho":0.0262},{"account_id":"TH0044","grade":"F","sub_grade":"F1","dpd":120,"reachable":1,"balance_thb":375100.0,"p_pay":0.928,"rate_if_pay":0.1571,"rho":0.1017},{"account_id":"TH0045","grade":"C","sub_grade":"C3","dpd":30,"reachable":1,"balance_thb":572400.0,"p_pay":0.6571,"rate_if_pay":0.1592,"rho":0.1046},{"account_id":"TH0046","grade":"C","sub_grade":"C3","dpd":90,"reachable":1,"balance_thb":272500.0,"p_pay":0.7322,"rate_if_pay":0.1666,"rho":0.096},{"account_id":"TH0047","grade":"C","sub_grade":"C1","dpd":180,"reachable":1,"balance_thb":252800.0,"p_pay":0.253,"rate_if_pay":0.15,"rho":0.0208},{"account_id":"TH0048","grade":"D","sub_grade":"D2","dpd":120,"reachable":1,"balance_thb":422300.0,"p_pay":0.7856,"rate_if_pay":0.1411,"rho":0.0773},{"account_id":"TH0049","grade":"D","sub_grade":"D2","dpd":180,"reachable":1,"balance_thb":303100.0,"p_pay":0.8261,"rate_if_pay":0.1762,"rho":0.0799},{"account_id":"TH0050","grade":"D","sub_grade":"D4","dpd":180,"reachable":1,"balance_thb":397400.0,"p_pay":0.4452,"rate_if_pay":0.1375,"rho":0.0336},{"account_id":"TH0051","grade":"C","sub_grade":"C5","dpd":60,"reachable":1,"balance_thb":25700.0,"p_pay":0.9787,"rate_if_pay":0.1242,"rho":0.1078},{"account_id":"TH0052","grade":"C","sub_grade":"C4","dpd":120,"reachable":1,"balance_thb":607600.0,"p_pay":0.7447,"rate_if_pay":0.1601,"rho":0.0832},{"account_id":"TH0053","grade":"E","sub_grade":"E1","dpd":90,"reachable":1,"balance_thb":738600.0,"p_pay":0.7804,"rate_if_pay":0.1486,"rho":0.0912},{"account_id":"TH0054","grade":"D","sub_grade":"D5","dpd":30,"reachable":1,"balance_thb":72100.0,"p_pay":0.9968,"rate_if_pay":0.0801,"rho":0.0799},{"account_id":"TH0055","grade":"F","sub_grade":"F1","dpd":60,"reachable":0,"balance_thb":594000.0,"p_pay":0.9801,"rate_if_pay":0.1055,"rho":0.0917},{"account_id":"TH0056","grade":"A","sub_grade":"A4","dpd":120,"reachable":1,"balance_thb":627000.0,"p_pay":0.5431,"rate_if_pay":0.136,"rho":0.0515},{"account_id":"TH0057","grade":"B","sub_grade":"B5","dpd":90,"reachable":1,"balance_thb":343900.0,"p_pay":0.8235,"rate_if_pay":0.1565,"rho":0.1014},{"account_id":"TH0058","grade":"D","sub_grade":"D4","dpd":120,"reachable":1,"balance_thb":375000.0,"p_pay":0.7661,"rate_if_pay":0.1391,"rho":0.0744},{"account_id":"TH0059","grade":"B","sub_grade":"B5","dpd":120,"reachable":1,"balance_thb":165800.0,"p_pay":0.1109,"rate_if_pay":0.1548,"rho":0.012},{"account_id":"TH0060","grade":"E","sub_grade":"E1","dpd":60,"reachable":1,"balance_thb":412100.0,"p_pay":0.9326,"rate_if_pay":0.149,"rho":0.1232},{"account_id":"TH0061","grade":"F","sub_grade":"F4","dpd":120,"reachable":1,"balance_thb":883900.0,"p_pay":0.8226,"rate_if_pay":0.1914,"rho":0.1099},{"account_id":"TH0062","grade":"D","sub_grade":"D3","dpd":90,"reachable":1,"balance_thb":174300.0,"p_pay":0.9101,"rate_if_pay":0.1186,"rho":0.0849},{"account_id":"TH0063","grade":"D","sub_grade":"D1","dpd":60,"reachable":0,"balance_thb":185300.0,"p_pay":0.6752,"rate_if_pay":0.1558,"rho":0.0933},{"account_id":"TH0064","grade":"A","sub_grade":"A5","dpd":60,"reachable":1,"balance_thb":242300.0,"p_pay":0.652,"rate_if_pay":0.1742,"rho":0.1007},{"account_id":"TH0065","grade":"D","sub_grade":"D2","dpd":30,"reachable":1,"balance_thb":321700.0,"p_pay":0.2357,"rate_if_pay":0.1815,"rho":0.0428},{"account_id":"TH0066","grade":"F","sub_grade":"F3","dpd":90,"reachable":1,"balance_thb":666900.0,"p_pay":0.8066,"rate_if_pay":0.1755,"rho":0.1113},{"account_id":"TH0067","grade":"B","sub_grade":"B5","dpd":60,"reachable":1,"balance_thb":186000.0,"p_pay":0.6839,"rate_if_pay":0.1622,"rho":0.0984},{"account_id":"TH0068","grade":"D","sub_grade":"D1","dpd":120,"reachable":0,"balance_thb":40700.0,"p_pay":0.2097,"rate_if_pay":0.1523,"rho":0.0223},{"account_id":"TH0069","grade":"G","sub_grade":"G5","dpd":60,"reachable":1,"balance_thb":504100.0,"p_pay":0.6915,"rate_if_pay":0.1512,"rho":0.0927},{"account_id":"TH0070","grade":"D","sub_grade":"D4","dpd":60,"reachable":1,"balance_thb":658700.0,"p_pay":0.8973,"rate_if_pay":0.1786,"rho":0.1422},{"account_id":"TH0071","grade":"C","sub_grade":"C1","dpd":60,"reachable":1,"balance_thb":306600.0,"p_pay":0.5942,"rate_if_pay":0.1558,"rho":0.0821},{"account_id":"TH0072","grade":"B","sub_grade":"B5","dpd":180,"reachable":0,"balance_thb":523200.0,"p_pay":0.8388,"rate_if_pay":0.1542,"rho":0.071},{"account_id":"TH0073","grade":"B","sub_grade":"B1","dpd":30,"reachable":0,"balance_thb":199500.0,"p_pay":0.9137,"rate_if_pay":0.1243,"rho":0.1136},{"account_id":"TH0074","grade":"B","sub_grade":"B5","dpd":90,"reachable":1,"balance_thb":60000.0,"p_pay":0.1038,"rate_if_pay":0.1919,"rho":0.0157},{"account_id":"TH0075","grade":"B","sub_grade":"B2","dpd":60,"reachable":1,"balance_thb":331200.0,"p_pay":0.6717,"rate_if_pay":0.1555,"rho":0.0926},{"account_id":"TH0076","grade":"B","sub_grade":"B2","dpd":120,"reachable":1,"balance_thb":52000.0,"p_pay":0.6357,"rate_if_pay":0.1845,"rho":0.0818},{"account_id":"TH0077","grade":"B","sub_grade":"B5","dpd":120,"reachable":0,"balance_thb":47900.0,"p_pay":0.6315,"rate_if_pay":0.1906,"rho":0.084},{"account_id":"TH0078","grade":"D","sub_grade":"D4","dpd":90,"reachable":1,"balance_thb":357800.0,"p_pay":0.7783,"rate_if_pay":0.1546,"rho":0.0947},{"account_id":"TH0079","grade":"C","sub_grade":"C4","dpd":60,"reachable":1,"balance_thb":202500.0,"p_pay":0.7912,"rate_if_pay":0.1912,"rho":0.1342},{"account_id":"TH0080","grade":"C","sub_grade":"C5","dpd":120,"reachable":1,"balance_thb":523300.0,"p_pay":0.4851,"rate_if_pay":0.1318,"rho":0.0446},{"account_id":"TH0081","grade":"C","sub_grade":"C4","dpd":60,"reachable":0,"balance_thb":116100.0,"p_pay":0.7313,"rate_if_pay":0.1724,"rho":0.1118},{"account_id":"TH0082","grade":"C","sub_grade":"C5","dpd":30,"reachable":1,"balance_thb":461300.0,"p_pay":0.6565,"rate_if_pay":0.1619,"rho":0.1063},{"account_id":"TH0083","grade":"B","sub_grade":"B2","dpd":30,"reachable":0,"balance_thb":164000.0,"p_pay":0.6985,"rate_if_pay":0.1554,"rho":0.1085},{"account_id":"TH0084","grade":"E","sub_grade":"E4","dpd":180,"reachable":0,"balance_thb":254500.0,"p_pay":0.5346,"rate_if_pay":0.1635,"rho":0.048},{"account_id":"TH0085","grade":"G","sub_grade":"G2","dpd":180,"reachable":1,"balance_thb":151800.0,"p_pay":0.2445,"rate_if_pay":0.1821,"rho":0.0244},{"account_id":"TH0086","grade":"C","sub_grade":"C3","dpd":90,"reachable":0,"balance_thb":156300.0,"p_pay":0.7104,"rate_if_pay":0.1594,"rho":0.0891},{"account_id":"TH0087","grade":"C","sub_grade":"C2","dpd":60,"reachable":1,"balance_thb":321300.0,"p_pay":0.4917,"rate_if_pay":0.1409,"rho":0.0614},{"account_id":"TH0088","grade":"B","sub_grade":"B2","dpd":30,"reachable":1,"balance_thb":262500.0,"p_pay":0.573,"rate_if_pay":0.1674,"rho":0.0959},{"account_id":"TH0089","grade":"C","sub_grade":"C2","dpd":90,"reachable":1,"balance_thb":883200.0,"p_pay":0.748,"rate_if_pay":0.1481,"rho":0.0871},{"account_id":"TH0090","grade":"B","sub_grade":"B4","dpd":180,"reachable":1,"balance_thb":454900.0,"p_pay":0.4018,"rate_if_pay":0.1577,"rho":0.0348},{"account_id":"TH0091","grade":"B","sub_grade":"B1","dpd":60,"reachable":1,"balance_thb":196500.0,"p_pay":0.4376,"rate_if_pay":0.1502,"rho":0.0583},{"account_id":"TH0092","grade":"A","sub_grade":"A2","dpd":90,"reachable":1,"balance_thb":190700.0,"p_pay":0.5922,"rate_if_pay":0.1996,"rho":0.093},{"account_id":"TH0093","grade":"A","sub_grade":"A2","dpd":180,"reachable":1,"balance_thb":231200.0,"p_pay":0.5734,"rate_if_pay":0.2242,"rho":0.0705},{"account_id":"TH0094","grade":"C","sub_grade":"C1","dpd":30,"reachable":1,"balance_thb":73800.0,"p_pay":0.109,"rate_if_pay":0.1641,"rho":0.0179},{"account_id":"TH0095","grade":"C","sub_grade":"C5","dpd":60,"reachable":1,"balance_thb":460300.0,"p_pay":0.6927,"rate_if_pay":0.1401,"rho":0.0861},{"account_id":"TH0096","grade":"B","sub_grade":"B1","dpd":30,"reachable":1,"balance_thb":97900.0,"p_pay":0.9114,"rate_if_pay":0.1616,"rho":0.1473},{"account_id":"TH0097","grade":"C","sub_grade":"C2","dpd":60,"reachable":0,"balance_thb":288100.0,"p_pay":0.9821,"rate_if_pay":0.1226,"rho":0.1068},{"account_id":"TH0098","grade":"A","sub_grade":"A2","dpd":30,"reachable":1,"balance_thb":272600.0,"p_pay":0.98,"rate_if_pay":0.0772,"rho":0.0757},{"account_id":"TH0099","grade":"G","sub_grade":"G4","dpd":60,"reachable":1,"balance_thb":827000.0,"p_pay":0.2714,"rate_if_pay":0.1262,"rho":0.0304},{"account_id":"TH0100","grade":"E","sub_grade":"E5","dpd":90,"reachable":0,"balance_thb":643600.0,"p_pay":0.2953,"rate_if_pay":0.137,"rho":0.0318},{"account_id":"TH0101","grade":"D","sub_grade":"D5","dpd":60,"reachable":1,"balance_thb":173000.0,"p_pay":0.9921,"rate_if_pay":0.0874,"rho":0.0769},{"account_id":"TH0102","grade":"A","sub_grade":"A5","dpd":120,"reachable":1,"balance_thb":482200.0,"p_pay":0.6307,"rate_if_pay":0.2134,"rho":0.0939},{"account_id":"TH0103","grade":"F","sub_grade":"F4","dpd":180,"reachable":1,"balance_thb":352200.0,"p_pay":0.6064,"rate_if_pay":0.1417,"rho":0.0471},{"account_id":"TH0104","grade":"C","sub_grade":"C4","dpd":60,"reachable":1,"balance_thb":322500.0,"p_pay":0.263,"rate_if_pay":0.143,"rho":0.0333},{"account_id":"TH0105","grade":"F","sub_grade":"F3","dpd":60,"reachable":1,"balance_thb":462400.0,"p_pay":0.8899,"rate_if_pay":0.1447,"rho":0.1142},{"account_id":"TH0106","grade":"C","sub_grade":"C5","dpd":90,"reachable":1,"balance_thb":484300.0,"p_pay":0.4897,"rate_if_pay":0.1528,"rho":0.0589},{"account_id":"TH0107","grade":"A","sub_grade":"A4","dpd":30,"reachable":1,"balance_thb":177500.0,"p_pay":0.4574,"rate_if_pay":0.1625,"rho":0.0743},{"account_id":"TH0108","grade":"D","sub_grade":"D4","dpd":60,"reachable":0,"balance_thb":374300.0,"p_pay":0.6207,"rate_if_pay":0.1559,"rho":0.0858},{"account_id":"TH0109","grade":"C","sub_grade":"C2","dpd":60,"reachable":1,"balance_thb":368500.0,"p_pay":0.5453,"rate_if_pay":0.1759,"rho":0.0851},{"account_id":"TH0110","grade":"E","sub_grade":"E4","dpd":120,"reachable":1,"balance_thb":557400.0,"p_pay":0.6467,"rate_if_pay":0.1428,"rho":0.0644},{"account_id":"TH0111","grade":"D","sub_grade":"D1","dpd":30,"reachable":1,"balance_thb":315500.0,"p_pay":0.4393,"rate_if_pay":0.1553,"rho":0.0682},{"account_id":"TH0112","grade":"B","sub_grade":"B3","dpd":90,"reachable":0,"balance_thb":244300.0,"p_pay":0.7512,"rate_if_pay":0.1553,"rho":0.0918},{"account_id":"TH0113","grade":"D","sub_grade":"D1","dpd":30,"reachable":1,"balance_thb":588100.0,"p_pay":0.7819,"rate_if_pay":0.1549,"rho":0.1211},{"account_id":"TH0114","grade":"G","sub_grade":"G3","dpd":60,"reachable":0,"balance_thb":626200.0,"p_pay":0.9922,"rate_if_pay":0.1325,"rho":0.1166},{"account_id":"TH0115","grade":"F","sub_grade":"F1","dpd":60,"reachable":1,"balance_thb":727000.0,"p_pay":0.9551,"rate_if_pay":0.1437,"rho":0.1218},{"account_id":"TH0116","grade":"C","sub_grade":"C3","dpd":120,"reachable":1,"balance_thb":658100.0,"p_pay":0.6864,"rate_if_pay":0.1353,"rho":0.0648},{"account_id":"TH0117","grade":"D","sub_grade":"D1","dpd":60,"reachable":0,"balance_thb":534600.0,"p_pay":0.397,"rate_if_pay":0.1365,"rho":0.0481},{"account_id":"TH0118","grade":"B","sub_grade":"B5","dpd":120,"reachable":1,"balance_thb":644800.0,"p_pay":0.4013,"rate_if_pay":0.1287,"rho":0.036},{"account_id":"TH0119","grade":"D","sub_grade":"D2","dpd":30,"reachable":1,"balance_thb":537000.0,"p_pay":0.6549,"rate_if_pay":0.1523,"rho":0.0998},{"account_id":"TH0120","grade":"D","sub_grade":"D5","dpd":60,"reachable":1,"balance_thb":394300.0,"p_pay":0.7959,"rate_if_pay":0.1715,"rho":0.1211},{"account_id":"TH0121","grade":"C","sub_grade":"C5","dpd":90,"reachable":1,"balance_thb":361900.0,"p_pay":0.3834,"rate_if_pay":0.1502,"rho":0.0453},{"account_id":"TH0122","grade":"C","sub_grade":"C4","dpd":120,"reachable":1,"balance_thb":200000.0,"p_pay":0.7257,"rate_if_pay":0.1632,"rho":0.0826},{"account_id":"TH0123","grade":"D","sub_grade":"D5","dpd":90,"reachable":0,"balance_thb":928000.0,"p_pay":0.9461,"rate_if_pay":0.1316,"rho":0.0979},{"account_id":"TH0124","grade":"E","sub_grade":"E2","dpd":120,"reachable":0,"balance_thb":273400.0,"p_pay":0.7095,"rate_if_pay":0.1572,"rho":0.0778},{"account_id":"TH0125","grade":"C","sub_grade":"C1","dpd":90,"reachable":1,"balance_thb":461600.0,"p_pay":0.9764,"rate_if_pay":0.1194,"rho":0.0917},{"account_id":"TH0126","grade":"D","sub_grade":"D4","dpd":60,"reachable":1,"balance_thb":295000.0,"p_pay":0.7076,"rate_if_pay":0.1543,"rho":0.0968},{"account_id":"TH0127","grade":"C","sub_grade":"C1","dpd":90,"reachable":1,"balance_thb":181800.0,"p_pay":0.7657,"rate_if_pay":0.1578,"rho":0.095},{"account_id":"TH0128","grade":"G","sub_grade":"G4","dpd":30,"reachable":0,"balance_thb":968200.0,"p_pay":0.8057,"rate_if_pay":0.1355,"rho":0.1092},{"account_id":"TH0129","grade":"C","sub_grade":"C5","dpd":60,"reachable":1,"balance_thb":622800.0,"p_pay":0.7127,"rate_if_pay":0.1388,"rho":0.0877},{"account_id":"TH0130","grade":"D","sub_grade":"D1","dpd":90,"reachable":1,"balance_thb":310900.0,"p_pay":0.9117,"rate_if_pay":0.1383,"rho":0.0992},{"account_id":"TH0131","grade":"E","sub_grade":"E2","dpd":60,"reachable":0,"balance_thb":727000.0,"p_pay":0.7177,"rate_if_pay":0.1525,"rho":0.0971},{"account_id":"TH0132","grade":"E","sub_grade":"E3","dpd":180,"reachable":1,"balance_thb":532600.0,"p_pay":0.9829,"rate_if_pay":0.1667,"rho":0.0899},{"account_id":"TH0133","grade":"B","sub_grade":"B3","dpd":180,"reachable":1,"balance_thb":339400.0,"p_pay":0.9233,"rate_if_pay":0.1258,"rho":0.0638},{"account_id":"TH0134","grade":"C","sub_grade":"C2","dpd":180,"reachable":1,"balance_thb":66400.0,"p_pay":0.2945,"rate_if_pay":0.1634,"rho":0.0264},{"account_id":"TH0135","grade":"F","sub_grade":"F5","dpd":30,"reachable":1,"balance_thb":199600.0,"p_pay":0.9207,"rate_if_pay":0.1531,"rho":0.141},{"account_id":"TH0136","grade":"F","sub_grade":"F2","dpd":120,"reachable":1,"balance_thb":933900.0,"p_pay":0.7648,"rate_if_pay":0.1449,"rho":0.0773},{"account_id":"TH0137","grade":"C","sub_grade":"C1","dpd":30,"reachable":1,"balance_thb":324700.0,"p_pay":0.8078,"rate_if_pay":0.1588,"rho":0.1283},{"account_id":"TH0138","grade":"B","sub_grade":"B1","dpd":180,"reachable":1,"balance_thb":510700.0,"p_pay":0.7668,"rate_if_pay":0.1448,"rho":0.0609},{"account_id":"TH0139","grade":"C","sub_grade":"C1","dpd":30,"reachable":1,"balance_thb":887000.0,"p_pay":0.9179,"rate_if_pay":0.128,"rho":0.1175},{"account_id":"TH0140","grade":"D","sub_grade":"D3","dpd":60,"reachable":0,"balance_thb":543900.0,"p_pay":0.3125,"rate_if_pay":0.1367,"rho":0.0379},{"account_id":"TH0141","grade":"D","sub_grade":"D1","dpd":30,"reachable":1,"balance_thb":210800.0,"p_pay":0.6334,"rate_if_pay":0.1567,"rho":0.0993},{"account_id":"TH0142","grade":"E","sub_grade":"E1","dpd":60,"reachable":1,"balance_thb":86400.0,"p_pay":0.9301,"rate_if_pay":0.1104,"rho":0.0911},{"account_id":"TH0143","grade":"B","sub_grade":"B2","dpd":120,"reachable":1,"balance_thb":180800.0,"p_pay":0.5225,"rate_if_pay":0.1737,"rho":0.0633},{"account_id":"TH0144","grade":"E","sub_grade":"E5","dpd":30,"reachable":1,"balance_thb":568500.0,"p_pay":0.5205,"rate_if_pay":0.1434,"rho":0.0746},{"account_id":"TH0145","grade":"C","sub_grade":"C4","dpd":30,"reachable":1,"balance_thb":461200.0,"p_pay":0.1263,"rate_if_pay":0.1408,"rho":0.0178},{"account_id":"TH0146","grade":"C","sub_grade":"C4","dpd":120,"reachable":1,"balance_thb":465000.0,"p_pay":0.3479,"rate_if_pay":0.1416,"rho":0.0344},{"account_id":"TH0147","grade":"D","sub_grade":"D2","dpd":90,"reachable":1,"balance_thb":415900.0,"p_pay":0.6341,"rate_if_pay":0.1654,"rho":0.0825},{"account_id":"TH0148","grade":"B","sub_grade":"B2","dpd":60,"reachable":0,"balance_thb":328400.0,"p_pay":0.2259,"rate_if_pay":0.1595,"rho":0.032},{"account_id":"TH0149","grade":"B","sub_grade":"B4","dpd":30,"reachable":0,"balance_thb":171900.0,"p_pay":0.7921,"rate_if_pay":0.1633,"rho":0.1294},{"account_id":"TH0150","grade":"B","sub_grade":"B2","dpd":120,"reachable":1,"balance_thb":546600.0,"p_pay":0.8897,"rate_if_pay":0.1709,"rho":0.1061},{"account_id":"TH0151","grade":"F","sub_grade":"F1","dpd":30,"reachable":1,"balance_thb":624300.0,"p_pay":0.939,"rate_if_pay":0.1153,"rho":0.1083},{"account_id":"TH0152","grade":"D","sub_grade":"D4","dpd":90,"reachable":1,"balance_thb":254000.0,"p_pay":0.2312,"rate_if_pay":0.1653,"rho":0.0301},{"account_id":"TH0153","grade":"B","sub_grade":"B3","dpd":90,"reachable":1,"balance_thb":109400.0,"p_pay":0.771,"rate_if_pay":0.2236,"rho":0.1356},{"account_id":"TH0154","grade":"B","sub_grade":"B4","dpd":180,"reachable":1,"balance_thb":26300.0,"p_pay":0.9687,"rate_if_pay":0.1315,"rho":0.0699},{"account_id":"TH0155","grade":"C","sub_grade":"C4","dpd":90,"reachable":1,"balance_thb":357100.0,"p_pay":0.7474,"rate_if_pay":0.1758,"rho":0.1033},{"account_id":"TH0156","grade":"A","sub_grade":"A5","dpd":120,"reachable":1,"balance_thb":891300.0,"p_pay":0.6168,"rate_if_pay":0.1431,"rho":0.0616},{"account_id":"TH0157","grade":"A","sub_grade":"A5","dpd":60,"reachable":0,"balance_thb":115900.0,"p_pay":0.5749,"rate_if_pay":0.2063,"rho":0.1052},{"account_id":"TH0158","grade":"B","sub_grade":"B2","dpd":90,"reachable":1,"balance_thb":238700.0,"p_pay":0.3074,"rate_if_pay":0.1432,"rho":0.0346},{"account_id":"TH0159","grade":"D","sub_grade":"D1","dpd":120,"reachable":1,"balance_thb":778400.0,"p_pay":0.912,"rate_if_pay":0.1664,"rho":0.1059},{"account_id":"TH0160","grade":"E","sub_grade":"E5","dpd":120,"reachable":0,"balance_thb":408100.0,"p_pay":0.7188,"rate_if_pay":0.1427,"rho":0.0716},{"account_id":"TH0161","grade":"C","sub_grade":"C5","dpd":60,"reachable":1,"balance_thb":484100.0,"p_pay":0.7792,"rate_if_pay":0.1366,"rho":0.0944},{"account_id":"TH0162","grade":"B","sub_grade":"B4","dpd":120,"reachable":1,"balance_thb":185800.0,"p_pay":0.81,"rate_if_pay":0.233,"rho":0.1317},{"account_id":"TH0163","grade":"F","sub_grade":"F2","dpd":60,"reachable":1,"balance_thb":155900.0,"p_pay":0.9213,"rate_if_pay":0.1537,"rho":0.1256},{"account_id":"TH0164","grade":"G","sub_grade":"G2","dpd":30,"reachable":1,"balance_thb":773300.0,"p_pay":0.7037,"rate_if_pay":0.1679,"rho":0.1181},{"account_id":"TH0165","grade":"F","sub_grade":"F1","dpd":180,"reachable":0,"balance_thb":750100.0,"p_pay":0.8511,"rate_if_pay":0.1534,"rho":0.0717},{"account_id":"TH0166","grade":"E","sub_grade":"E4","dpd":60,"reachable":1,"balance_thb":956100.0,"p_pay":0.8189,"rate_if_pay":0.147,"rho":0.1067},{"account_id":"TH0167","grade":"D","sub_grade":"D5","dpd":120,"reachable":1,"balance_thb":502500.0,"p_pay":0.676,"rate_if_pay":0.1543,"rho":0.0728},{"account_id":"TH0168","grade":"C","sub_grade":"C5","dpd":90,"reachable":1,"balance_thb":252400.0,"p_pay":0.2196,"rate_if_pay":0.1398,"rho":0.0241},{"account_id":"TH0169","grade":"A","sub_grade":"A1","dpd":120,"reachable":1,"balance_thb":114900.0,"p_pay":0.4765,"rate_if_pay":0.1788,"rho":0.0594},{"account_id":"TH0170","grade":"E","sub_grade":"E1","dpd":120,"reachable":0,"balance_thb":281200.0,"p_pay":0.77,"rate_if_pay":0.142,"rho":0.0763},{"account_id":"TH0171","grade":"C","sub_grade":"C1","dpd":30,"reachable":1,"balance_thb":43300.0,"p_pay":0.3028,"rate_if_pay":0.1549,"rho":0.0469},{"account_id":"TH0172","grade":"E","sub_grade":"E1","dpd":30,"reachable":0,"balance_thb":433800.0,"p_pay":0.6233,"rate_if_pay":0.1554,"rho":0.0969},{"account_id":"TH0173","grade":"E","sub_grade":"E2","dpd":60,"reachable":1,"balance_thb":466200.0,"p_pay":0.6959,"rate_if_pay":0.1722,"rho":0.1063},{"account_id":"TH0174","grade":"D","sub_grade":"D5","dpd":60,"reachable":0,"balance_thb":380500.0,"p_pay":0.7428,"rate_if_pay":0.1601,"rho":0.1055},{"account_id":"TH0175","grade":"G","sub_grade":"G1","dpd":180,"reachable":1,"balance_thb":297900.0,"p_pay":0.5112,"rate_if_pay":0.1628,"rho":0.0457},{"account_id":"TH0176","grade":"B","sub_grade":"B2","dpd":60,"reachable":1,"balance_thb":354000.0,"p_pay":0.9418,"rate_if_pay":0.1617,"rho":0.135},{"account_id":"TH0177","grade":"B","sub_grade":"B4","dpd":120,"reachable":1,"balance_thb":242200.0,"p_pay":0.8091,"rate_if_pay":0.181,"rho":0.1022},{"account_id":"TH0178","grade":"F","sub_grade":"F1","dpd":30,"reachable":1,"balance_thb":974700.0,"p_pay":0.2566,"rate_if_pay":0.1424,"rho":0.0365},{"account_id":"TH0179","grade":"E","sub_grade":"E3","dpd":120,"reachable":1,"balance_thb":423500.0,"p_pay":0.7214,"rate_if_pay":0.1662,"rho":0.0837},{"account_id":"TH0180","grade":"E","sub_grade":"E2","dpd":60,"reachable":1,"balance_thb":181000.0,"p_pay":0.4011,"rate_if_pay":0.1493,"rho":0.0531},{"account_id":"TH0181","grade":"D","sub_grade":"D3","dpd":60,"reachable":1,"balance_thb":120600.0,"p_pay":0.8469,"rate_if_pay":0.1814,"rho":0.1363},{"account_id":"TH0182","grade":"C","sub_grade":"C1","dpd":30,"reachable":0,"balance_thb":180600.0,"p_pay":0.1252,"rate_if_pay":0.1375,"rho":0.0172},{"account_id":"TH0183","grade":"G","sub_grade":"G2","dpd":30,"reachable":0,"balance_thb":635600.0,"p_pay":0.9773,"rate_if_pay":0.0814,"rho":0.0795},{"account_id":"TH0184","grade":"C","sub_grade":"C2","dpd":90,"reachable":1,"balance_thb":230900.0,"p_pay":0.5585,"rate_if_pay":0.1439,"rho":0.0632},{"account_id":"TH0185","grade":"F","sub_grade":"F4","dpd":120,"reachable":1,"balance_thb":456400.0,"p_pay":0.7783,"rate_if_pay":0.1612,"rho":0.0875},{"account_id":"TH0186","grade":"C","sub_grade":"C2","dpd":90,"reachable":1,"balance_thb":477400.0,"p_pay":0.7469,"rate_if_pay":0.1388,"rho":0.0816},{"account_id":"TH0187","grade":"D","sub_grade":"D1","dpd":120,"reachable":1,"balance_thb":241100.0,"p_pay":0.9356,"rate_if_pay":0.1205,"rho":0.0786},{"account_id":"TH0188","grade":"D","sub_grade":"D3","dpd":90,"reachable":1,"balance_thb":185500.0,"p_pay":0.1657,"rate_if_pay":0.1427,"rho":0.0186},{"account_id":"TH0189","grade":"C","sub_grade":"C4","dpd":30,"reachable":1,"balance_thb":287700.0,"p_pay":0.594,"rate_if_pay":0.1513,"rho":0.0899},{"account_id":"TH0190","grade":"B","sub_grade":"B5","dpd":60,"reachable":1,"balance_thb":329300.0,"p_pay":0.7713,"rate_if_pay":0.1504,"rho":0.1029},{"account_id":"TH0191","grade":"C","sub_grade":"C4","dpd":180,"reachable":1,"balance_thb":415300.0,"p_pay":0.5403,"rate_if_pay":0.1395,"rho":0.0414},{"account_id":"TH0192","grade":"D","sub_grade":"D5","dpd":60,"reachable":1,"balance_thb":250500.0,"p_pay":0.6025,"rate_if_pay":0.1606,"rho":0.0858},{"account_id":"TH0193","grade":"A","sub_grade":"A5","dpd":120,"reachable":1,"balance_thb":714100.0,"p_pay":0.981,"rate_if_pay":0.0933,"rho":0.0639},{"account_id":"TH0194","grade":"A","sub_grade":"A5","dpd":30,"reachable":0,"balance_thb":51400.0,"p_pay":0.4312,"rate_if_pay":0.23,"rho":0.0992},{"account_id":"TH0195","grade":"B","sub_grade":"B4","dpd":90,"reachable":1,"balance_thb":192900.0,"p_pay":0.7928,"rate_if_pay":0.1595,"rho":0.0995},{"account_id":"TH0196","grade":"B","sub_grade":"B3","dpd":60,"reachable":1,"balance_thb":181300.0,"p_pay":0.6417,"rate_if_pay":0.16,"rho":0.0911},{"account_id":"TH0197","grade":"B","sub_grade":"B2","dpd":180,"reachable":1,"balance_thb":559100.0,"p_pay":0.1295,"rate_if_pay":0.1427,"rho":0.0101},{"account_id":"TH0198","grade":"D","sub_grade":"D2","dpd":60,"reachable":0,"balance_thb":926700.0,"p_pay":0.105,"rate_if_pay":0.1281,"rho":0.0119},{"account_id":"TH0199","grade":"E","sub_grade":"E4","dpd":120,"reachable":1,"balance_thb":700600.0,"p_pay":0.7605,"rate_if_pay":0.1773,"rho":0.0941},{"account_id":"TH0200","grade":"E","sub_grade":"E5","dpd":120,"reachable":0,"balance_thb":258500.0,"p_pay":0.5611,"rate_if_pay":0.1599,"rho":0.0626},{"account_id":"TH0201","grade":"G","sub_grade":"G2","dpd":30,"reachable":1,"balance_thb":44300.0,"p_pay":0.5845,"rate_if_pay":0.2154,"rho":0.1259},{"account_id":"TH0202","grade":"G","sub_grade":"G1","dpd":30,"reachable":1,"balance_thb":857100.0,"p_pay":0.7483,"rate_if_pay":0.1532,"rho":0.1146},{"account_id":"TH0203","grade":"D","sub_grade":"D3","dpd":180,"reachable":1,"balance_thb":222100.0,"p_pay":0.3188,"rate_if_pay":0.1547,"rho":0.0271},{"account_id":"TH0204","grade":"E","sub_grade":"E3","dpd":120,"reachable":1,"balance_thb":615500.0,"p_pay":0.677,"rate_if_pay":0.1509,"rho":0.0713},{"account_id":"TH0205","grade":"G","sub_grade":"G2","dpd":120,"reachable":0,"balance_thb":300600.0,"p_pay":0.5148,"rate_if_pay":0.1319,"rho":0.0474},{"account_id":"TH0206","grade":"E","sub_grade":"E3","dpd":60,"reachable":1,"balance_thb":507300.0,"p_pay":0.6337,"rate_if_pay":0.1493,"rho":0.0839},{"account_id":"TH0207","grade":"B","sub_grade":"B3","dpd":180,"reachable":1,"balance_thb":825500.0,"p_pay":0.2962,"rate_if_pay":0.1619,"rho":0.0263},{"account_id":"TH0208","grade":"C","sub_grade":"C5","dpd":60,"reachable":1,"balance_thb":187100.0,"p_pay":0.4039,"rate_if_pay":0.1673,"rho":0.0599},{"account_id":"TH0209","grade":"E","sub_grade":"E2","dpd":120,"reachable":1,"balance_thb":666300.0,"p_pay":0.8181,"rate_if_pay":0.1762,"rho":0.1005},{"account_id":"TH0210","grade":"D","sub_grade":"D2","dpd":180,"reachable":1,"balance_thb":197300.0,"p_pay":0.8176,"rate_if_pay":0.1477,"rho":0.0663},{"account_id":"TH0211","grade":"E","sub_grade":"E1","dpd":90,"reachable":1,"balance_thb":411600.0,"p_pay":0.7616,"rate_if_pay":0.1917,"rho":0.1149},{"account_id":"TH0212","grade":"E","sub_grade":"E1","dpd":90,"reachable":1,"balance_thb":165200.0,"p_pay":0.3814,"rate_if_pay":0.1528,"rho":0.0458},{"account_id":"TH0213","grade":"C","sub_grade":"C5","dpd":120,"reachable":1,"balance_thb":315200.0,"p_pay":0.7493,"rate_if_pay":0.153,"rho":0.08},{"account_id":"TH0214","grade":"C","sub_grade":"C5","dpd":90,"reachable":1,"balance_thb":579900.0,"p_pay":0.6332,"rate_if_pay":0.1465,"rho":0.073},{"account_id":"TH0215","grade":"B","sub_grade":"B2","dpd":90,"reachable":1,"balance_thb":128400.0,"p_pay":0.772,"rate_if_pay":0.2487,"rho":0.151},{"account_id":"TH0216","grade":"F","sub_grade":"F1","dpd":60,"reachable":1,"balance_thb":1017200.0,"p_pay":0.7544,"rate_if_pay":0.1712,"rho":0.1146},{"account_id":"TH0217","grade":"E","sub_grade":"E3","dpd":120,"reachable":0,"balance_thb":425400.0,"p_pay":0.743,"rate_if_pay":0.1583,"rho":0.082},{"account_id":"TH0218","grade":"D","sub_grade":"D2","dpd":90,"reachable":1,"balance_thb":191900.0,"p_pay":0.7241,"rate_if_pay":0.1657,"rho":0.0944},{"account_id":"TH0219","grade":"E","sub_grade":"E1","dpd":90,"reachable":1,"balance_thb":127100.0,"p_pay":0.7883,"rate_if_pay":0.1604,"rho":0.0995},{"account_id":"TH0220","grade":"B","sub_grade":"B4","dpd":30,"reachable":0,"balance_thb":115900.0,"p_pay":0.2992,"rate_if_pay":0.1543,"rho":0.0462},{"account_id":"TH0221","grade":"G","sub_grade":"G2","dpd":60,"reachable":1,"balance_thb":228600.0,"p_pay":0.7143,"rate_if_pay":0.1732,"rho":0.1097},{"account_id":"TH0222","grade":"B","sub_grade":"B4","dpd":30,"reachable":1,"balance_thb":42700.0,"p_pay":0.5504,"rate_if_pay":0.1885,"rho":0.1037},{"account_id":"TH0223","grade":"D","sub_grade":"D5","dpd":180,"reachable":1,"balance_thb":439200.0,"p_pay":0.6893,"rate_if_pay":0.181,"rho":0.0685},{"account_id":"TH0224","grade":"D","sub_grade":"D5","dpd":120,"reachable":1,"balance_thb":1023900.0,"p_pay":0.4533,"rate_if_pay":0.1446,"rho":0.0457},{"account_id":"TH0225","grade":"E","sub_grade":"E1","dpd":60,"reachable":1,"balance_thb":318300.0,"p_pay":0.4838,"rate_if_pay":0.1515,"rho":0.065},{"account_id":"TH0226","grade":"C","sub_grade":"C1","dpd":90,"reachable":1,"balance_thb":219000.0,"p_pay":0.4243,"rate_if_pay":0.1647,"rho":0.055},{"account_id":"TH0227","grade":"G","sub_grade":"G2","dpd":90,"reachable":0,"balance_thb":1136800.0,"p_pay":0.7145,"rate_if_pay":0.1492,"rho":0.0839},{"account_id":"TH0228","grade":"E","sub_grade":"E5","dpd":60,"reachable":1,"balance_thb":211800.0,"p_pay":0.6295,"rate_if_pay":0.1836,"rho":0.1025},{"account_id":"TH0229","grade":"D","sub_grade":"D4","dpd":90,"reachable":1,"balance_thb":388900.0,"p_pay":0.7181,"rate_if_pay":0.1906,"rho":0.1077},{"account_id":"TH0230","grade":"C","sub_grade":"C2","dpd":120,"reachable":1,"balance_thb":91800.0,"p_pay":0.7524,"rate_if_pay":0.1709,"rho":0.0897},{"account_id":"TH0231","grade":"D","sub_grade":"D3","dpd":30,"reachable":1,"balance_thb":795200.0,"p_pay":0.859,"rate_if_pay":0.1529,"rho":0.1313},{"account_id":"TH0232","grade":"B","sub_grade":"B5","dpd":90,"reachable":0,"balance_thb":224100.0,"p_pay":0.8524,"rate_if_pay":0.1969,"rho":0.132},{"account_id":"TH0233","grade":"B","sub_grade":"B4","dpd":180,"reachable":1,"balance_thb":25700.0,"p_pay":0.4092,"rate_if_pay":0.2211,"rho":0.0497},{"account_id":"TH0234","grade":"A","sub_grade":"A2","dpd":180,"reachable":1,"balance_thb":271400.0,"p_pay":0.538,"rate_if_pay":0.2027,"rho":0.0598},{"account_id":"TH0235","grade":"D","sub_grade":"D2","dpd":60,"reachable":1,"balance_thb":591300.0,"p_pay":0.6104,"rate_if_pay":0.1585,"rho":0.0858},{"account_id":"TH0236","grade":"F","sub_grade":"F2","dpd":30,"reachable":0,"balance_thb":274000.0,"p_pay":0.7058,"rate_if_pay":0.1495,"rho":0.1055},{"account_id":"TH0237","grade":"C","sub_grade":"C4","dpd":60,"reachable":1,"balance_thb":252800.0,"p_pay":0.5016,"rate_if_pay":0.1394,"rho":0.062},{"account_id":"TH0238","grade":"D","sub_grade":"D5","dpd":60,"reachable":1,"balance_thb":343800.0,"p_pay":0.7599,"rate_if_pay":0.1694,"rho":0.1142},{"account_id":"TH0239","grade":"D","sub_grade":"D1","dpd":180,"reachable":1,"balance_thb":389700.0,"p_pay":0.5747,"rate_if_pay":0.1427,"rho":0.045},{"account_id":"TH0240","grade":"C","sub_grade":"C4","dpd":30,"reachable":0,"balance_thb":130600.0,"p_pay":0.7533,"rate_if_pay":0.1713,"rho":0.129},{"account_id":"TH0241","grade":"A","sub_grade":"A4","dpd":120,"reachable":0,"balance_thb":52100.0,"p_pay":0.6663,"rate_if_pay":0.1913,"rho":0.0889},{"account_id":"TH0242","grade":"F","sub_grade":"F4","dpd":60,"reachable":0,"balance_thb":654800.0,"p_pay":0.7437,"rate_if_pay":0.1399,"rho":0.0923},{"account_id":"TH0243","grade":"B","sub_grade":"B3","dpd":30,"reachable":1,"balance_thb":153400.0,"p_pay":0.9786,"rate_if_pay":0.0738,"rho":0.0722},{"account_id":"TH0244","grade":"D","sub_grade":"D3","dpd":30,"reachable":1,"balance_thb":795900.0,"p_pay":0.535,"rate_if_pay":0.1549,"rho":0.0829},{"account_id":"TH0245","grade":"D","sub_grade":"D5","dpd":30,"reachable":0,"balance_thb":112800.0,"p_pay":0.4386,"rate_if_pay":0.1673,"rho":0.0734},{"account_id":"TH0246","grade":"C","sub_grade":"C3","dpd":30,"reachable":1,"balance_thb":852900.0,"p_pay":0.649,"rate_if_pay":0.1562,"rho":0.1013},{"account_id":"TH0247","grade":"F","sub_grade":"F3","dpd":30,"reachable":1,"balance_thb":734300.0,"p_pay":0.4108,"rate_if_pay":0.1442,"rho":0.0592},{"account_id":"TH0248","grade":"C","sub_grade":"C5","dpd":90,"reachable":1,"balance_thb":936800.0,"p_pay":0.8474,"rate_if_pay":0.1536,"rho":0.1024},{"account_id":"TH0249","grade":"C","sub_grade":"C5","dpd":30,"reachable":1,"balance_thb":41000.0,"p_pay":0.6536,"rate_if_pay":0.1709,"rho":0.1117},{"account_id":"TH0250","grade":"E","sub_grade":"E1","dpd":60,"reachable":1,"balance_thb":959000.0,"p_pay":0.843,"rate_if_pay":0.1732,"rho":0.1295},{"account_id":"TH0251","grade":"C","sub_grade":"C5","dpd":30,"reachable":1,"balance_thb":359200.0,"p_pay":0.6862,"rate_if_pay":0.1594,"rho":0.1094},{"account_id":"TH0252","grade":"C","sub_grade":"C1","dpd":120,"reachable":1,"balance_thb":895900.0,"p_pay":0.8087,"rate_if_pay":0.1455,"rho":0.0821},{"account_id":"TH0253","grade":"D","sub_grade":"D2","dpd":60,"reachable":0,"balance_thb":322300.0,"p_pay":0.7559,"rate_if_pay":0.1919,"rho":0.1286},{"account_id":"TH0254","grade":"C","sub_grade":"C5","dpd":90,"reachable":1,"balance_thb":399900.0,"p_pay":0.2786,"rate_if_pay":0.1455,"rho":0.0319},{"account_id":"TH0255","grade":"A","sub_grade":"A1","dpd":90,"reachable":0,"balance_thb":506900.0,"p_pay":0.5374,"rate_if_pay":0.1837,"rho":0.0776},{"account_id":"TH0256","grade":"B","sub_grade":"B4","dpd":60,"reachable":1,"balance_thb":270100.0,"p_pay":0.8302,"rate_if_pay":0.1451,"rho":0.1068},{"account_id":"TH0257","grade":"B","sub_grade":"B2","dpd":30,"reachable":1,"balance_thb":89400.0,"p_pay":0.3657,"rate_if_pay":0.1696,"rho":0.062},{"account_id":"TH0258","grade":"C","sub_grade":"C2","dpd":60,"reachable":1,"balance_thb":269100.0,"p_pay":0.9749,"rate_if_pay":0.1289,"rho":0.1114},{"account_id":"TH0259","grade":"B","sub_grade":"B3","dpd":30,"reachable":1,"balance_thb":84600.0,"p_pay":0.9941,"rate_if_pay":0.0617,"rho":0.0613},{"account_id":"TH0260","grade":"E","sub_grade":"E1","dpd":180,"reachable":0,"balance_thb":1077000.0,"p_pay":0.7724,"rate_if_pay":0.163,"rho":0.0691},{"account_id":"TH0261","grade":"F","sub_grade":"F1","dpd":30,"reachable":0,"balance_thb":566000.0,"p_pay":0.7756,"rate_if_pay":0.1567,"rho":0.1215},{"account_id":"TH0262","grade":"D","sub_grade":"D1","dpd":30,"reachable":0,"balance_thb":285100.0,"p_pay":0.9127,"rate_if_pay":0.1207,"rho":0.1102},{"account_id":"TH0263","grade":"C","sub_grade":"C5","dpd":30,"reachable":1,"balance_thb":735900.0,"p_pay":0.2071,"rate_if_pay":0.1462,"rho":0.0303},{"account_id":"TH0264","grade":"A","sub_grade":"A5","dpd":180,"reachable":1,"balance_thb":544300.0,"p_pay":0.6461,"rate_if_pay":0.1889,"rho":0.067},{"account_id":"TH0265","grade":"A","sub_grade":"A4","dpd":30,"reachable":1,"balance_thb":131600.0,"p_pay":0.7953,"rate_if_pay":0.3089,"rho":0.2457},{"account_id":"TH0266","grade":"D","sub_grade":"D1","dpd":30,"reachable":1,"balance_thb":203800.0,"p_pay":0.4909,"rate_if_pay":0.1855,"rho":0.091},{"account_id":"TH0267","grade":"C","sub_grade":"C3","dpd":60,"reachable":1,"balance_thb":1258000.0,"p_pay":0.8332,"rate_if_pay":0.1531,"rho":0.1132},{"account_id":"TH0268","grade":"E","sub_grade":"E3","dpd":180,"reachable":0,"balance_thb":758100.0,"p_pay":0.6707,"rate_if_pay":0.1536,"rho":0.0565},{"account_id":"TH0269","grade":"C","sub_grade":"C1","dpd":60,"reachable":1,"balance_thb":29200.0,"p_pay":0.9142,"rate_if_pay":0.1385,"rho":0.1123},{"account_id":"TH0270","grade":"F","sub_grade":"F1","dpd":60,"reachable":1,"balance_thb":661000.0,"p_pay":0.799,"rate_if_pay":0.177,"rho":0.1254},{"account_id":"TH0271","grade":"D","sub_grade":"D4","dpd":30,"reachable":1,"balance_thb":154200.0,"p_pay":0.4206,"rate_if_pay":0.1438,"rho":0.0605},{"account_id":"TH0272","grade":"E","sub_grade":"E1","dpd":60,"reachable":1,"balance_thb":331700.0,"p_pay":0.202,"rate_if_pay":0.1512,"rho":0.0271},{"account_id":"TH0273","grade":"D","sub_grade":"D1","dpd":90,"reachable":1,"balance_thb":568400.0,"p_pay":0.6917,"rate_if_pay":0.1509,"rho":0.0821},{"account_id":"TH0274","grade":"B","sub_grade":"B2","dpd":60,"reachable":1,"balance_thb":514200.0,"p_pay":0.7707,"rate_if_pay":0.1772,"rho":0.1211},{"account_id":"TH0275","grade":"D","sub_grade":"D5","dpd":30,"reachable":1,"balance_thb":259200.0,"p_pay":0.406,"rate_if_pay":0.1553,"rho":0.0631},{"account_id":"TH0276","grade":"D","sub_grade":"D3","dpd":30,"reachable":1,"balance_thb":380600.0,"p_pay":0.6738,"rate_if_pay":0.144,"rho":0.097},{"account_id":"TH0277","grade":"D","sub_grade":"D2","dpd":60,"reachable":1,"balance_thb":240700.0,"p_pay":0.7199,"rate_if_pay":0.1635,"rho":0.1044},{"account_id":"TH0278","grade":"D","sub_grade":"D3","dpd":30,"reachable":1,"balance_thb":126200.0,"p_pay":0.7309,"rate_if_pay":0.1908,"rho":0.1395},{"account_id":"TH0279","grade":"C","sub_grade":"C1","dpd":180,"reachable":0,"balance_thb":239400.0,"p_pay":0.7019,"rate_if_pay":0.1402,"rho":0.054},{"account_id":"TH0280","grade":"B","sub_grade":"B3","dpd":120,"reachable":0,"balance_thb":529900.0,"p_pay":0.805,"rate_if_pay":0.1667,"rho":0.0936},{"account_id":"TH0281","grade":"E","sub_grade":"E4","dpd":90,"reachable":1,"balance_thb":311500.0,"p_pay":0.6789,"rate_if_pay":0.1651,"rho":0.0882},{"account_id":"TH0282","grade":"C","sub_grade":"C1","dpd":60,"reachable":1,"balance_thb":258600.0,"p_pay":0.6581,"rate_if_pay":0.1593,"rho":0.093},{"account_id":"TH0283","grade":"A","sub_grade":"A2","dpd":60,"reachable":1,"balance_thb":81800.0,"p_pay":0.634,"rate_if_pay":0.21,"rho":0.1181},{"account_id":"TH0284","grade":"E","sub_grade":"E4","dpd":120,"reachable":1,"balance_thb":1108700.0,"p_pay":0.8051,"rate_if_pay":0.1488,"rho":0.0836},{"account_id":"TH0285","grade":"C","sub_grade":"C2","dpd":30,"reachable":1,"balance_thb":403200.0,"p_pay":0.721,"rate_if_pay":0.1523,"rho":0.1098},{"account_id":"TH0286","grade":"D","sub_grade":"D4","dpd":90,"reachable":1,"balance_thb":861900.0,"p_pay":0.7789,"rate_if_pay":0.1463,"rho":0.0896},{"account_id":"TH0287","grade":"B","sub_grade":"B3","dpd":30,"reachable":1,"balance_thb":393200.0,"p_pay":0.8176,"rate_if_pay":0.1726,"rho":0.1411},{"account_id":"TH0288","grade":"D","sub_grade":"D3","dpd":60,"reachable":1,"balance_thb":1080700.0,"p_pay":0.808,"rate_if_pay":0.1731,"rho":0.124},{"account_id":"TH0289","grade":"E","sub_grade":"E4","dpd":120,"reachable":1,"balance_thb":525000.0,"p_pay":0.8048,"rate_if_pay":0.1549,"rho":0.087},{"account_id":"TH0290","grade":"B","sub_grade":"B2","dpd":30,"reachable":1,"balance_thb":103800.0,"p_pay":0.6149,"rate_if_pay":0.1674,"rho":0.1029},{"account_id":"TH0291","grade":"C","sub_grade":"C1","dpd":60,"reachable":1,"balance_thb":155000.0,"p_pay":0.7451,"rate_if_pay":0.1713,"rho":0.1132},{"account_id":"TH0292","grade":"A","sub_grade":"A3","dpd":90,"reachable":1,"balance_thb":304600.0,"p_pay":0.4863,"rate_if_pay":0.2371,"rho":0.0907},{"account_id":"TH0293","grade":"E","sub_grade":"E1","dpd":180,"reachable":0,"balance_thb":504500.0,"p_pay":0.6189,"rate_if_pay":0.1398,"rho":0.0475},{"account_id":"TH0294","grade":"C","sub_grade":"C2","dpd":30,"reachable":1,"balance_thb":441100.0,"p_pay":0.6744,"rate_if_pay":0.168,"rho":0.1133},{"account_id":"TH0295","grade":"E","sub_grade":"E4","dpd":60,"reachable":1,"balance_thb":353500.0,"p_pay":0.7055,"rate_if_pay":0.1616,"rho":0.1012},{"account_id":"TH0296","grade":"E","sub_grade":"E3","dpd":90,"reachable":1,"balance_thb":392200.0,"p_pay":0.7519,"rate_if_pay":0.1546,"rho":0.0914},{"account_id":"TH0297","grade":"C","sub_grade":"C2","dpd":60,"reachable":0,"balance_thb":744200.0,"p_pay":0.7008,"rate_if_pay":0.1579,"rho":0.0981},{"account_id":"TH0298","grade":"F","sub_grade":"F2","dpd":30,"reachable":1,"balance_thb":555600.0,"p_pay":0.7289,"rate_if_pay":0.1394,"rho":0.1016},{"account_id":"TH0299","grade":"F","sub_grade":"F4","dpd":30,"reachable":0,"balance_thb":493500.0,"p_pay":0.9827,"rate_if_pay":0.0939,"rho":0.0923},{"account_id":"TH0300","grade":"E","sub_grade":"E2","dpd":30,"reachable":1,"balance_thb":785600.0,"p_pay":0.7607,"rate_if_pay":0.1635,"rho":0.1243}],"strategies":[{"key":"none","name":"No action / self-cure","lift":0.3,"cost":0,"cost_pct":0.0,"commission":0.0,"hours":0.0},{"key":"sms","name":"SMS + LINE OA reminder","lift":0.55,"cost":25,"cost_pct":0.0,"commission":0.0,"hours":0.0},{"key":"call","name":"In-house call center","lift":1.0,"cost":350,"cost_pct":0.0,"commission":0.0,"hours":0.75},{"key":"field","name":"Field collector visit","lift":1.4,"cost":1800,"cost_pct":0.0,"commission":0.0,"hours":0.0},{"key":"agency","name":"External collection agency","lift":1.7,"cost":500,"cost_pct":0.0,"commission":0.25,"hours":0.0},{"key":"legal","name":"Legal action (law firm)","lift":2.3,"cost":8000,"cost_pct":0.02,"commission":0.0,"hours":0.0}],"cfg":{"budget":150000,"call_hours":12.0,"field_slots":5,"hard_cap":10,"legal_retainer":40000,"legal_min_cases":3,"legal_min_balance":100000,"must_act_dpd":90,"unreachable_factor":0.4,"rate_cap":0.9,"strategy_priority":[1.0,1.0,1.0,1.0,1.0,1.0],"account_priority":"none"},"model":{"n_defaulted_used":260640,"fx_thb_per_usd":33.0,"classifier_auc":0.766,"classifier_auc_grade_only":0.5299,"classifier_brier":0.1722,"rate_mae_given_recovered":0.0767,"expected_rate_mae_all":0.0811,"mean_actual_rate":0.1061,"mean_predicted_rate":0.1061,"pool_size":300,"pool_grade_counts":{"A":25,"B":50,"C":75,"D":65,"E":45,"F":25,"G":15},"N30_total_balance_thb":9037800.0,"grade_profile":[{"grade":"A","n":13621,"mean_ead_thb":268142,"p_recovered":0.5937,"mean_rate":0.1035},{"grade":"B","n":50640,"mean_ead_thb":287813,"p_recovered":0.6615,"mean_rate":0.1048},{"grade":"C","n":82763,"mean_ead_thb":342003,"p_recovered":0.6763,"mean_rate":0.1052},{"grade":"D","n":59324,"mean_ead_thb":391807,"p_recovered":0.6832,"mean_rate":0.106},{"grade":"E","n":35419,"mean_ead_thb":468807,"p_recovered":0.7009,"mean_rate":0.1092},{"grade":"F","n":14323,"mean_ead_thb":531779,"p_recovered":0.7244,"mean_rate":0.1123},{"grade":"G","n":4550,"mean_ead_thb":576353,"p_recovered":0.7215,"mean_rate":0.1111}]},"python":1099661.34325,"phase2":{"cohorts":[{"N":30,"exact_points":50,"exact_time_s":7.080920931000037,"summary":{"NSGA-II (Vanilla)":{"hr":{"mean":0.9494936592718478,"std":0.013643564653713655},"gd_slide":{"mean":0.05512829668232572,"std":0.02348040784230429},"time_s":{"mean":2.1316817347000323,"std":0.10586882756257866}},"NSGA-II":{"hr":{"mean":0.999418286133567,"std":0.0010224053495528872},"gd_slide":{"mean":0.005453596293860318,"std":0.0005671727869157368},"time_s":{"mean":2.614105395399838,"std":0.018762580401883385}},"NSGA-III":{"hr":{"mean":0.9985458474431628,"std":0.0013950760687318194},"gd_slide":{"mean":0.005441353353815596,"std":0.0008867601078797252},"time_s":{"mean":2.895381474199985,"std":0.07361833968939473}},"MOSA":{"hr":{"mean":0.9831761112939887,"std":0.002505116977114094},"gd_slide":{"mean":0.015974856251425508,"std":0.0017353913558929425},"time_s":{"mean":5.465673190699908,"std":0.10200929751243035}}}},{"N":100,"exact_points":55,"exact_time_s":19.392713831999572,"summary":{"NSGA-II":{"hr":{"mean":0.9768656316477777,"std":0.004315468485292849},"gd_slide":{"mean":0.019570835092204336,"std":0.0029481367515397853},"time_s":{"mean":3.394882558600057,"std":0.031025137914153508}},"NSGA-III":{"hr":{"mean":0.9768756434510747,"std":0.002290471274746575},"gd_slide":{"mean":0.017584609291029236,"std":0.0020252325367048764},"time_s":{"mean":3.760132741200141,"std":0.03741462887134544}},"MOSA":{"hr":{"mean":0.9357553276529689,"std":0.005884614010379325},"gd_slide":{"mean":0.043928025211289336,"std":0.00420442500798558},"time_s":{"mean":6.722096164499999,"std":0.26308191010552795}}}},{"N":300,"exact_points":61,"exact_time_s":30.5931877740004,"summary":{"NSGA-II":{"hr":{"mean":0.93640381797696,"std":0.00317674957871233},"gd_slide":{"mean":0.047246145939842665,"std":0.002628258978553854},"time_s":{"mean":4.03229095860006,"std":0.059707706694883}},"NSGA-III":{"hr":{"mean":0.9399542351883132,"std":0.003818568584680285},"gd_slide":{"mean":0.04046716237608168,"std":0.0026291413234993052},"time_s":{"mean":4.328346037499978,"std":0.03896854444363113}},"MOSA":{"hr":{"mean":0.8704862904215084,"std":0.007316614739320055},"gd_slide":{"mean":0.09458533716816633,"std":0.006565054727061455},"time_s":{"mean":7.43910058959982,"std":0.10063283509831841}}}}],"wilcoxon":{"n2_n3_hr":0.4161298982799053,"n2_n3_gd":0.002560090273618698,"n2_mosa_hr":1.862645149230957e-09}}}</script>
 <script>
 const DATA = JSON.parse(document.getElementById("payload").textContent);
 const BASE_FX = DATA.model.fx_thb_per_usd;
@@ -220,17 +311,20 @@ const PRESETS = {
 const fmtB = new Intl.NumberFormat("th-TH", { style: "currency", currency: "THB", maximumFractionDigits: 0 });
 const fmtN = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 const thb = v => fmtB.format(Math.round(v));
+const kTHB = v => "฿" + (Math.abs(v) >= 1e6 ? (v / 1e6).toFixed(2) + "M" : Math.abs(v) >= 1e4 ? fmtN.format(v / 1000) + "k" : fmtN.format(v));
+const pct = (v, d = 1) => (v * 100).toFixed(d) + "%";
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const sColor = k => css(`--s${k}`);
 const $ = id => document.getElementById(id);
+const fmtMs = ms => ms < 1000 ? ms.toFixed(0) + " ms" : (ms / 1000).toFixed(2) + " s";
 
-let state, strategies, highs = null, charts = {}, last = null, lastPareto = null;
+let state, strategies, highs = null, charts = {}, last = null, lastMO = null, busy = false;
 
 // ------------------------------------------------------------- UI state
 function resetState() {
   state = { n: 30, fx: BASE_FX, ...structuredClone(DATA.cfg) };
   strategies = structuredClone(DATA.strategies).map((s, k) => ({ ...s, enabled: true, priority: DATA.cfg.strategy_priority[k] }));
-  renderInputs();
+  renderInputs(); defaultSearchSettings();
 }
 const NUM_FIELDS = ["n", "fx", "budget", "call_hours", "field_slots", "hard_cap", "legal_retainer", "legal_min_cases", "legal_min_balance", "must_act_dpd"];
 function renderInputs() {
@@ -245,24 +339,52 @@ function renderInputs() {
         <label>Cost ฿<input type="number" step="25" data-k="${k}" data-f="cost" value="${s.cost}"></label>
         <label>Comm.<input type="number" step="0.05" data-k="${k}" data-f="commission" value="${s.commission}"></label>
       </div>
-      <div class="strat-pri"><span>Priority π</span><input type="range" min="0.5" max="1.5" step="0.05" data-k="${k}" data-f="priority" value="${s.priority}"><span class="mono" id="pv${k}">${s.priority.toFixed(2)}</span></div>
+      <div class="strat-pri so-only"><span>Priority π</span><input type="range" min="0.5" max="1.5" step="0.05" data-k="${k}" data-f="priority" value="${s.priority}"><span class="mono" id="pv${k}">${s.priority.toFixed(2)}</span></div>
     </div>`).join("");
+}
+function defaultSearchSettings() {
+  const big = state.n > 30;
+  $("mo_gens").value = big ? 150 : 120;
+  $("mo_iters").value = big ? 36000 : 32000;
+  $("mo_grid").value = "full";
 }
 document.addEventListener("input", e => {
   const el = e.target;
-  if (NUM_FIELDS.includes(el.id)) state[el.id] = +el.value;
+  if (NUM_FIELDS.includes(el.id)) { state[el.id] = +el.value; if (el.id === "n") defaultSearchSettings(); }
   else if (el.id === "account_priority") state.account_priority = el.value;
   else if (el.dataset.k !== undefined) {
     const s = strategies[+el.dataset.k], f = el.dataset.f;
     s[f] = f === "enabled" ? el.checked : +el.value;
     if (f === "priority") $("pv" + el.dataset.k).textContent = s.priority.toFixed(2);
-  }
+  } else return;
   renderFacts();
 });
 document.querySelectorAll("[data-preset]").forEach(b => b.onclick = () => {
   PRESETS[b.dataset.preset].forEach((p, k) => strategies[k].priority = p);
   renderInputs();
 });
+// same limits as the Python report for N = 100 / 300 (src/03c_phase2_benchmark.py make_cfg)
+$("scale").onclick = () => {
+  const s = state.n / 30, c = DATA.cfg;
+  state.budget = Math.round(c.budget * s * 100) / 100;
+  state.call_hours = Math.round(c.call_hours * s * 1e4) / 1e4;
+  state.field_slots = Math.round(c.field_slots * s);
+  state.hard_cap = Math.round(c.hard_cap * s);
+  renderInputs(); renderFacts();
+};
+
+// ------------------------------------------------------------- tabs
+function setMode(mode) {
+  document.body.className = "mode-" + mode;
+  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
+  history.replaceState(null, "", mode === "mo" ? "#mo" : location.pathname + location.search);
+  if (!busy) setStatus(readyText());
+  requestAnimationFrame(() => Object.values(charts).forEach(c => c?.resize()));
+}
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => setMode(b.dataset.mode));
+const isMO = () => document.body.classList.contains("mode-mo");
+const readyText = () => !highs ? "<span class='bad'>Exact solver not loaded: heuristics only.</span>"
+  : isMO() ? "Exact solver (HiGHS) ready. Press <b>Run trade-off comparison</b>." : "Exact solver (HiGHS) ready. Press <b>Run optimization</b>.";
 
 // ------------------------------------------------------------- model (mirrors src/optimizer.py)
 function accountWeights(acc, mode) {
@@ -274,8 +396,10 @@ function accountWeights(acc, mode) {
   if (mode === "grade") return acc.map(a => 1 + 0.5 * "ABCDEFG".indexOf(a.grade) / 6);
   return acc.map(() => 1);
 }
-function buildInstance() {
+// neutral = true: priorities π_k = 1 and w_i = 1 (Phase II scores true THB values)
+function buildInstance(neutral = false) {
   const cfg = { ...state };
+  if (neutral) cfg.account_priority = "none";
   const acc = DATA.accounts.slice(0, Math.max(5, Math.min(300, cfg.n)))
     .map(a => ({ ...a, balance: Math.round(a.balance_thb * cfg.fx / BASE_FX / 100) * 100 }));
   const w = accountWeights(acc, cfg.account_priority);
@@ -286,10 +410,10 @@ function buildInstance() {
       let r = a.rho * s.lift;
       if (!a.reachable && (k === SMS || k === CALL)) r *= cfg.unreachable_factor;
       r = Math.min(r, cfg.rate_cap);
-      const rec = a.balance * r, cost = s.cost + s.cost_pct * a.balance;
+      const rec = a.balance * r, cost = s.cost + s.cost_pct * a.balance, pri = neutral ? 1 : s.priority;
       R[i].push(rec); C[i].push(cost);
       V[i].push(rec * (1 - s.commission) - cost);
-      W[i].push(w[i] * s.priority * rec * (1 - s.commission) - cost);
+      W[i].push(w[i] * pri * rec * (1 - s.commission) - cost);
       let ok = s.enabled;
       if (k === LEGAL && a.balance < cfg.legal_min_balance) ok = false;
       if (k === NONE && a.dpd >= cfg.must_act_dpd) ok = false;
@@ -325,19 +449,24 @@ const penalised = (I, a) => evaluate(I, a).objective - 100000 * violation(I, a);
 const allowedList = (I, i) => I.allowed[i].map((ok, k) => ok ? k : -1).filter(k => k >= 0);
 
 // ------------------------------------------------------------- exact MILP via HiGHS (CPLEX LP format)
-function lpModel(I, { relax = false, objective = "W", budget = I.cfg.budget } = {}) {
+// objective: a key of I ("W", "R", "V") or a function (i, k) => coefficient; budget: null drops the budget row
+function lpModel(I, { relax = false, objective = "W", budget = I.cfg.budget, yCoef } = {}) {
   const c = I.cfg, vars = [], term = (v, x) => `${v < 0 ? "-" : "+"} ${Math.abs(v).toFixed(4)} ${x}`;
+  const coef = typeof objective === "function" ? objective : (i, k) => I[objective][i][k];
   const obj = [], rows = [];
   for (let i = 0; i < I.n; i++) for (let k = 0; k < K; k++) if (I.allowed[i][k]) {
     vars.push(`x${i}_${k}`);
-    obj.push(term(I[objective][i][k], `x${i}_${k}`));
+    obj.push(term(coef(i, k), `x${i}_${k}`));
   }
-  if (objective === "W") obj.push(term(-c.legal_retainer, "y"));
+  if (yCoef === undefined) yCoef = objective === "W" ? -c.legal_retainer : 0;
+  if (yCoef) obj.push(term(yCoef, "y"));
   const has = (i, k) => I.allowed[i][k];
   for (let i = 0; i < I.n; i++) rows.push(` assign_${i}: ` + allowedList(I, i).map(k => `+ 1 x${i}_${k}`).join(" ") + " = 1");
-  const sum = (pred, coef) => { const t = []; for (let i = 0; i < I.n; i++) for (let k = 0; k < K; k++) if (has(i, k) && pred(k)) { const v = coef(i, k); if (v) t.push(term(v, `x${i}_${k}`)); } return t; };
-  const budgetTerms = sum(() => true, (i, k) => I.C[i][k]); budgetTerms.push(term(c.legal_retainer, "y"));
-  rows.push(` budget: ${budgetTerms.join("\n ")} <= ${budget}`);
+  const sum = (pred, cf) => { const t = []; for (let i = 0; i < I.n; i++) for (let k = 0; k < K; k++) if (has(i, k) && pred(k)) { const v = cf(i, k); if (v) t.push(term(v, `x${i}_${k}`)); } return t; };
+  if (budget !== null) {
+    const budgetTerms = sum(() => true, (i, k) => I.C[i][k]); budgetTerms.push(term(c.legal_retainer, "y"));
+    rows.push(` budget: ${budgetTerms.join("\n ")} <= ${budget}`);
+  }
   const callT = sum(k => k === CALL, (i, k) => I.hours[k]);
   if (callT.length) rows.push(` call_hours: ${callT.join("\n ")} <= ${c.call_hours}`);
   const fieldT = sum(k => k === FIELD, () => 1);
@@ -351,17 +480,20 @@ function lpModel(I, { relax = false, objective = "W", budget = I.cfg.budget } = 
   return `Maximize\n obj: ${obj.join("\n ")}\nSubject To\n${rows.join("\n")}\nBounds\n${bounds.join("\n")}\n` +
     (relax ? "" : `General\n ${vars.concat("y").join(" ")}\n`) + "End\n";
 }
-function solveExact(I, opts = {}) {
-  const t = performance.now();
-  const r = highs.solve(lpModel(I, opts), { time_limit: 30 });
-  const ms = performance.now() - t;
-  if (!/Optimal|Time limit/i.test(r.Status)) throw new Error("HiGHS status: " + r.Status);
+function readAssignment(I, r) {
   const a = Array(I.n).fill(SMS);
   for (const [name, col] of Object.entries(r.Columns)) {
     const m = /^x(\d+)_(\d)$/.exec(name);
     if (m && col.Primal > 0.5) a[+m[1]] = +m[2];
   }
-  return { method: "Exact MILP (HiGHS)", a, ms, status: r.Status };
+  return a;
+}
+function solveExact(I, opts = {}) {
+  const t = performance.now();
+  const r = highs.solve(lpModel(I, opts), { time_limit: 30 });
+  const ms = performance.now() - t;
+  if (!/Optimal|Time limit/i.test(r.Status)) throw new Error("HiGHS status: " + r.Status);
+  return { method: "Exact MILP (HiGHS)", a: readAssignment(I, r), ms, status: r.Status };
 }
 function shadowPrices(I) {
   const r = highs.solve(lpModel(I, { relax: true }));
@@ -450,7 +582,360 @@ async function sa(I, seed = 1, iters = 60000, T0 = 1e6, alpha = 0.99975) {
   return { method: "Simulated Annealing", a: best, ms: performance.now() - t, hist };
 }
 
-// ------------------------------------------------------------- rendering
+// ============================================================= Phase II: multi-objective (mirrors src/mo_optimizer.py)
+// f1 = gross recovery (max), f2 = cost incl. retainer (min); feasibility = resource limits only (budget is swept)
+function moEval(I, a) {
+  const c = I.cfg;
+  let gross = 0, cost = 0, net = 0, hours = 0, field = 0, hard = 0, legal = 0, bad = 0;
+  for (let i = 0; i < I.n; i++) {
+    const k = a[i];
+    gross += I.R[i][k]; cost += I.C[i][k]; net += I.V[i][k]; hours += I.hours[k];
+    if (k === FIELD) field++; if (k === AGENCY || k === LEGAL) hard++; if (k === LEGAL) legal++;
+    if (!I.allowed[i][k]) bad++;
+  }
+  const F = legal > 0 ? c.legal_retainer : 0;
+  let viol = Math.max(0, hours - c.call_hours) * 10 + Math.max(0, field - c.field_slots) * 10 + Math.max(0, hard - c.hard_cap) * 10 + bad * 100;
+  if (legal > 0) viol += Math.max(0, c.legal_min_cases - legal) * 10;
+  return { gross, cost: cost + F, net: net - F, viol, legal };
+}
+// feasible, de-duplicated, non-dominated plans sorted by cost (filter_feasible_nondominated)
+function ndFilter(I, assigns, maxBudget = Infinity) {
+  const rows = [];
+  for (const a of assigns) {
+    const e = moEval(I, a);
+    if (e.viol + Math.max(0, e.cost - maxBudget) / 1000 <= 1e-9) rows.push({ a, ...e });
+  }
+  rows.sort((p, q) => p.cost - q.cost || q.gross - p.gross);
+  const out = [];
+  let bestG = -Infinity, lastC = -Infinity, lastG = -Infinity;
+  for (const p of rows) {
+    if (Math.abs(p.cost - lastC) < 1e-3 && Math.abs(p.gross - lastG) < 1e-3) continue;
+    if (p.gross > bestG + 1e-6) { out.push(p); bestG = p.gross; lastC = p.cost; lastG = p.gross; }
+  }
+  return out;
+}
+// Deb's constrained domination: feasible beats infeasible, then max gross / min cost
+function cndSort(g, c, v) {
+  const n = g.length, S = Array.from({ length: n }, () => []), nd = new Int32Array(n), ranks = new Int32Array(n), fronts = [[]];
+  const feas = Array.from(v, x => x <= 1e-9);
+  for (let p = 0; p < n; p++) for (let q = p + 1; q < n; q++) {
+    let pq = false, qp = false;
+    if (feas[p] && !feas[q]) pq = true;
+    else if (feas[q] && !feas[p]) qp = true;
+    else if (!feas[p] && !feas[q]) { if (v[p] < v[q] - 1e-12) pq = true; else if (v[q] < v[p] - 1e-12) qp = true; }
+    else {
+      if (g[p] >= g[q] - 1e-9 && c[p] <= c[q] + 1e-9 && (g[p] > g[q] + 1e-9 || c[p] < c[q] - 1e-9)) pq = true;
+      else if (g[q] >= g[p] - 1e-9 && c[q] <= c[p] + 1e-9 && (g[q] > g[p] + 1e-9 || c[q] < c[p] - 1e-9)) qp = true;
+    }
+    if (pq) { S[p].push(q); nd[q]++; } else if (qp) { S[q].push(p); nd[p]++; }
+  }
+  for (let p = 0; p < n; p++) if (nd[p] === 0) { ranks[p] = 0; fronts[0].push(p); }
+  for (let i = 0; fronts[i].length; i++) {
+    const nxt = [];
+    for (const p of fronts[i]) for (const q of S[p]) if (--nd[q] === 0) { ranks[q] = i + 1; nxt.push(q); }
+    fronts.push(nxt);
+  }
+  fronts.pop();
+  return { fronts, ranks };
+}
+function crowding(front, g, c) {
+  const k = front.length, cd = new Float64Array(k);
+  if (k <= 2) return cd.fill(Infinity);
+  for (const vals of [front.map(i => -g[i]), front.map(i => c[i])]) {
+    const order = vals.map((_, j) => j).sort((x, y) => vals[x] - vals[y]);
+    cd[order[0]] = cd[order[k - 1]] = Infinity;
+    const span = vals[order[k - 1]] - vals[order[0]];
+    if (span <= 1e-12) continue;
+    for (let j = 1; j < k - 1; j++) if (isFinite(cd[order[j]])) cd[order[j]] += (vals[order[j + 1]] - vals[order[j - 1]]) / span;
+  }
+  return cd;
+}
+const argsortBy = (idx, key) => idx.slice().sort((x, y) => key(x) - key(y));
+function gauss(r) { let u = 0; while (u === 0) u = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r()); }
+
+// domain operator 1: repair H, V, M and the legal minimum L (budget is not capped here)
+function repair(I, a) {
+  const b = a.slice(), c = I.cfg, n = I.n, idx = f => { const o = []; for (let i = 0; i < n; i++) if (f(i)) o.push(i); return o; };
+  for (let i = 0; i < n; i++) if (!I.allowed[i][b[i]]) b[i] = I.allowed[i][CALL] ? CALL : allowedList(I, i)[0];
+  const leg = idx(i => b[i] === LEGAL);
+  if (leg.length > 0 && leg.length < c.legal_min_cases) {
+    const elig = idx(i => I.allowed[i][LEGAL] && b[i] !== LEGAL);
+    if (leg.length + elig.length >= c.legal_min_cases && leg.length >= 2) {
+      const need = c.legal_min_cases - leg.length;
+      argsortBy(elig, i => -(I.R[i][LEGAL] - I.C[i][LEGAL])).slice(0, need).forEach(i => b[i] = LEGAL);
+    } else leg.forEach(i => b[i] = I.allowed[i][AGENCY] ? AGENCY : CALL);
+  }
+  const hard = idx(i => b[i] === AGENCY || b[i] === LEGAL);
+  if (hard.length > c.hard_cap) {
+    const excess = hard.length - c.hard_cap;
+    let dropped = 0;
+    for (const i of argsortBy(hard, i => I.R[i][b[i]] - I.R[i][CALL])) {
+      if (dropped >= excess) break;
+      if (b[i] === LEGAL && b.filter(k => k === LEGAL).length <= c.legal_min_cases) continue;
+      b[i] = I.allowed[i][CALL] ? CALL : SMS; dropped++;
+    }
+    if (dropped < excess) idx(i => b[i] === AGENCY || b[i] === LEGAL).slice(0, excess - dropped).forEach(i => b[i] = CALL);
+  }
+  const fld = idx(i => b[i] === FIELD);
+  if (fld.length > c.field_slots) argsortBy(fld, i => I.R[i][FIELD] - I.R[i][CALL]).slice(0, fld.length - c.field_slots).forEach(i => b[i] = CALL);
+  const maxCalls = Math.floor(c.call_hours / Math.max(I.hours[CALL], 1e-9));
+  const calls = idx(i => b[i] === CALL);
+  if (calls.length > maxCalls) argsortBy(calls, i => I.R[i][CALL] - I.R[i][SMS]).slice(0, calls.length - maxCalls).forEach(i => b[i] = I.allowed[i][SMS] ? SMS : CALL);
+  return b;
+}
+// domain operator 2: open or close the law firm as one move (y = 0 <-> y = 1)
+function legalToggle(I, a, r) {
+  const b = a.slice(), L = I.cfg.legal_min_cases;
+  const elig = []; for (let i = 0; i < I.n; i++) if (I.allowed[i][LEGAL]) elig.push(i);
+  if (b.includes(LEGAL)) {
+    for (let i = 0; i < I.n; i++) if (b[i] === LEGAL) { const k = pick(r, [CALL, AGENCY, SMS]); b[i] = I.allowed[i][k] ? k : CALL; }
+  } else if (elig.length >= L) {
+    const hi = Math.min(I.cfg.hard_cap, elig.length), m = hi >= L ? L + Math.floor(r() * (hi - L + 1)) : L;
+    const vals = elig.map(i => I.R[i][LEGAL]), mean = vals.reduce((s, x) => s + x, 0) / vals.length;
+    const sd = Math.sqrt(vals.reduce((s, x) => s + (x - mean) ** 2, 0) / vals.length), noise = 0.05 * sd + 1;
+    const score = new Map(elig.map(i => [i, I.R[i][LEGAL] + noise * gauss(r)]));
+    argsortBy(elig, i => -score.get(i)).slice(0, m).forEach(i => b[i] = LEGAL);
+  }
+  return repair(I, b);
+}
+// domain operator 3: starting plans spread from the cheapest plan to heavy legal action
+function stratifiedInit(I, pop, r) {
+  const n = I.n, P = [];
+  P.push(I.allowed.map((_, i) => allowedList(I, i).reduce((b, k) => I.C[i][k] < I.C[i][b] ? k : b, allowedList(I, i)[0])));
+  P.push(I.allowed.map(row => row[SMS] ? SMS : CALL));
+  for (let p = 2; p < pop; p++) {
+    const frac = (p - 1) / Math.max(pop - 2, 1), a = Array(n);
+    for (let i = 0; i < n; i++) {
+      let ch = allowedList(I, i);
+      if (frac < 0.35) {
+        const nc = ch.filter(k => k !== LEGAL); if (nc.length) ch = nc;
+        const w = ch.map(k => Math.max(Math.exp(-0.002 * I.C[i][k] * (1.5 - frac)), 1e-6)), tot = w.reduce((s, x) => s + x, 0);
+        let u = r() * tot, j = 0; while (j < ch.length - 1 && (u -= w[j]) > 0) j++;
+        a[i] = ch[j];
+      } else a[i] = ch.includes(LEGAL) && r() < 0.2 + 0.6 * frac ? LEGAL : pick(r, ch);
+    }
+    P.push(repair(I, a));
+  }
+  return P;
+}
+const randomPlan = (I, r) => I.allowed.map((_, i) => pick(r, allowedList(I, i)));
+
+// NSGA-II (Deb et al. 2002), its plain "vanilla" version, and NSGA-III (Deb & Jain 2014)
+async function moea(I, { variant = "II", specialized = true, pop = 80, gens = 120, nRefs = 25, seed = 0, onStep }) {
+  const r = rng(seed + 1), pm = 1.5 / I.n, t = performance.now();
+  const refs = Array.from({ length: nRefs }, (_, j) => { const w = j / (nRefs - 1); return [w, 1 - w]; });
+  let P = specialized ? stratifiedInit(I, pop, r) : Array.from({ length: pop }, () => randomPlan(I, r));
+  if (!specialized) P[0] = I.allowed.map(row => row[SMS] ? SMS : CALL);
+  const evalAll = M => { const E = M.map(a => moEval(I, a)); return [E.map(e => e.gross), E.map(e => e.cost), E.map(e => e.viol)]; };
+  let [gP, cP, vP] = evalAll(P), archive = [];
+  for (let gen = 0; gen < gens; gen++) {
+    const { fronts, ranks } = cndSort(gP, cP, vP);
+    const cd = new Float64Array(pop);
+    if (variant === "II") fronts.forEach(fr => crowding(fr, gP, cP).forEach((d, j) => cd[fr[j]] = d));
+    const better = (x, y) => variant === "II" ? (ranks[x] < ranks[y] || (ranks[x] === ranks[y] && cd[x] > cd[y])) : ranks[x] <= ranks[y];
+    const tour = () => { const x = Math.floor(r() * pop), y = Math.floor(r() * pop); return P[better(x, y) ? x : y]; };
+    const Q = [];
+    while (Q.length < pop) {
+      const p1 = tour(), p2 = tour();
+      let child = r() < 0.9 ? p1.map((v, i) => r() < 0.5 ? v : p2[i]) : p1.slice();
+      for (let i = 0; i < I.n; i++) if (r() < pm) child[i] = pick(r, allowedList(I, i));
+      if (specialized) child = r() < 0.12 ? legalToggle(I, child, r) : repair(I, child);
+      Q.push(child);
+    }
+    const [gQ, cQ, vQ] = evalAll(Q);
+    const R = P.concat(Q), gR = gP.concat(gQ), cR = cP.concat(cQ), vR = vP.concat(vQ);
+    const fr2 = cndSort(gR, cR, vR).fronts;
+    let next = [], lastFront = [];
+    for (const fr of fr2) {
+      if (next.length + fr.length <= pop) { next.push(...fr); continue; }
+      lastFront = fr; break;
+    }
+    if (next.length < pop && lastFront.length) {
+      if (variant === "II") {
+        const d = crowding(lastFront, gR, cR);
+        lastFront.map((idx, j) => [idx, d[j]]).sort((x, y) => y[1] - x[1]).slice(0, pop - next.length).forEach(([idx]) => next.push(idx));
+      } else next = refPointSelect(next, lastFront, gR, cR, refs, pop, r);
+    }
+    P = next.map(i => R[i]); gP = next.map(i => gR[i]); cP = next.map(i => cR[i]); vP = next.map(i => vR[i]);
+    archive = ndFilter(I, archive.map(p => p.a).concat(P.filter((_, i) => vP[i] <= 1e-9))).slice();
+    if (onStep && (gen % 5 === 4 || gen === gens - 1)) { onStep((gen + 1) / gens, archive); await tick(); }
+  }
+  return { front: ndFilter(I, archive.map(p => p.a).concat(P)), ms: performance.now() - t };
+}
+// NSGA-III niche selection along simplex reference lines (2 objectives)
+function refPointSelect(next, lastFront, gR, cR, refs, pop, r) {
+  const comb = next.concat(lastFront), loss = comb.map(i => -gR[i]), cost = comb.map(i => cR[i]);
+  const [l0, l1] = [Math.min(...loss), Math.max(...loss)], [c0, c1] = [Math.min(...cost), Math.max(...cost)];
+  const ln = loss.map(x => (x - l0) / Math.max(l1 - l0, 1)), cn = cost.map(x => (x - c0) / Math.max(c1 - c0, 1));
+  const units = refs.map(([a, b]) => { const s = Math.hypot(a, b) || 1e-12; return [a / s, b / s]; });
+  const refIdx = [], refDist = [];
+  ln.forEach((x, p) => {
+    let best = 0, bestD = Infinity;
+    units.forEach(([ux, uy], j) => { const proj = x * ux + cn[p] * uy, d = Math.max(0, x * x + cn[p] * cn[p] - proj * proj); if (d < bestD) { bestD = d; best = j; } });
+    refIdx.push(best); refDist.push(Math.sqrt(bestD));
+  });
+  const rho = new Int32Array(refs.length);
+  for (let p = 0; p < next.length; p++) rho[refIdx[p]]++;
+  const out = next.slice();
+  let pool = []; for (let p = next.length; p < comb.length; p++) pool.push(p);
+  while (out.length < pop && pool.length) {
+    const active = [...new Set(pool.map(p => refIdx[p]))];
+    const minRho = Math.min(...active.map(j => rho[j]));
+    const j = pick(r, active.filter(x => rho[x] === minRho));
+    const cands = pool.filter(p => refIdx[p] === j);
+    const chosen = rho[j] === 0 ? cands.reduce((b, p) => refDist[p] < refDist[b] ? p : b, cands[0]) : pick(r, cands);
+    out.push(comb[chosen]); rho[j]++; pool = pool.filter(p => p !== chosen);
+  }
+  return out;
+}
+// archived multi-objective simulated annealing (scalarised energy with a rotating weight)
+async function mosa(I, { iters = 32000, T0 = 0.25, alpha = 0.99982, cap = 120, seed = 0, onStep }) {
+  const r = rng(seed + 7), t = performance.now();
+  const a0 = I.allowed.map((_, i) => allowedList(I, i).reduce((b, k) => I.C[i][k] < I.C[i][b] ? k : b, allowedList(I, i)[0]));
+  const e0 = moEval(I, a0);
+  const aHi = repair(I, I.allowed.map(row => row[LEGAL] ? LEGAL : row[FIELD] ? FIELD : CALL)), eHi = moEval(I, aHi);
+  const gScale = Math.max(Math.abs(eHi.gross - e0.gross), I.acc.reduce((s, x) => s + x.balance, 0) * 0.05, 1);
+  const cScale = Math.max(Math.abs(eHi.cost - e0.cost), I.cfg.budget, 1);
+  let a = a0, ea = e0, arch = ea.viol <= 1e-9 ? [a.slice()] : [], T = T0;
+  const step = Math.max(1, Math.floor(iters / 40));
+  for (let it = 0; it < iters; it++) {
+    const lam = 0.02 + 0.96 * (0.5 + 0.5 * Math.sin(2 * Math.PI * it / Math.max(iters / 5, 1)));
+    if (arch.length && r() < 0.015) { a = arch[Math.floor(r() * arch.length)].slice(); ea = moEval(I, a); }
+    let b;
+    if (r() < 0.06) b = legalToggle(I, a, r);
+    else {
+      b = a.slice(); const i = Math.floor(r() * I.n);
+      b[i] = pick(r, allowedList(I, i));
+      if (r() < 0.3) { const j = Math.floor(r() * I.n); if (I.allowed[i][a[j]] && I.allowed[j][a[i]]) { b[i] = a[j]; b[j] = a[i]; } }
+      b = repair(I, b);
+    }
+    const eb = moEval(I, b);
+    const Ea = lam * (-ea.gross / gScale) + (1 - lam) * (ea.cost / cScale) + 5 * ea.viol;
+    const Eb = lam * (-eb.gross / gScale) + (1 - lam) * (eb.cost / cScale) + 5 * eb.viol;
+    const dom = eb.viol <= 1e-9 && ea.viol <= 1e-9 && eb.gross >= ea.gross && eb.cost <= ea.cost && (eb.gross > ea.gross || eb.cost < ea.cost);
+    const delta = Eb - Ea;
+    if (dom || delta <= 0 || r() < Math.exp(-delta / Math.max(T, 1e-9))) {
+      a = b; ea = eb;
+      if (ea.viol <= 1e-9) {
+        arch.push(a.slice());
+        if (arch.length > cap * 2) {
+          let nd = ndFilter(I, arch);
+          if (nd.length > cap) {
+            const d = crowding(nd.map((_, j) => j), nd.map(p => p.gross), nd.map(p => p.cost));
+            nd = nd.map((p, j) => [p, d[j]]).sort((x, y) => y[1] - x[1]).slice(0, cap).map(x => x[0]);
+          }
+          arch = nd.map(p => p.a);
+        }
+      }
+    }
+    T *= alpha;
+    if (onStep && (it % step === step - 1 || it === iters - 1)) { onStep((it + 1) / iters, ndFilter(I, arch)); await tick(); }
+  }
+  return { front: ndFilter(I, arch.length ? arch : [a]), ms: performance.now() - t };
+}
+
+// ------------------------------------------------------------- exact fronts (ε-constraint) and the weighted-sum ablation
+function epsGrid(I, mode) {
+  const s = Math.max(1, I.n / 30), c = I.cfg;
+  const minC = I.C.reduce((t, row, i) => t + Math.min(...allowedList(I, i).map(k => row[k])), 0);
+  const y1 = c.legal_retainer + 10000 * c.legal_min_cases;
+  const lin = (a, b, m) => Array.from({ length: m }, (_, j) => m === 1 ? a : a + (b - a) * j / (m - 1));
+  const q = mode === "quick";
+  const pts = [minC, minC + 100 * s, minC + 300 * s,
+    ...lin(Math.max(minC, 600 * s), 22000 * s, q ? 9 : 20),
+    ...lin(Math.max(24000 * s, y1 * 0.7), Math.max(60000 * s, y1 * 1.4), q ? 5 : 10),
+    ...lin(65000 * s, 240000 * s, q ? 12 : 32)];
+  return [...new Set(pts.map(Math.round))].sort((x, y) => x - y);
+}
+async function exactFront(I, mode, onStep) {
+  const t = performance.now(), grid = epsGrid(I, mode), sols = [];
+  for (let j = 0; j < grid.length; j++) {
+    const r = highs.solve(lpModel(I, { objective: "R", budget: grid[j] }), { time_limit: 10 });
+    if (/Optimal|Time limit/i.test(r.Status) && r.Columns) sols.push(readAssignment(I, r));
+    if (j % 3 === 2 || j === grid.length - 1) { onStep((j + 1) / grid.length, ndFilter(I, sols, grid.at(-1) + 1)); await tick(); }
+  }
+  return { front: ndFilter(I, sols, grid.at(-1) + 1), ms: performance.now() - t, solves: grid.length };
+}
+async function wsmFront(I, ref, nW, onStep) {
+  const t = performance.now(), sols = [];
+  const gs = Math.max(ref.at(-1).gross - ref[0].gross, 1), cs = Math.max(ref.at(-1).cost - ref[0].cost, 1);
+  for (let j = 0; j < nW; j++) {
+    const w = j / (nW - 1), wg = 1e6 * w / gs, wc = 1e6 * (1 - w) / cs;
+    const r = highs.solve(lpModel(I, { objective: (i, k) => wg * I.R[i][k] - wc * I.C[i][k], yCoef: -wc * I.cfg.legal_retainer, budget: null }), { time_limit: 10 });
+    if (/Optimal|Time limit/i.test(r.Status) && r.Columns) sols.push(readAssignment(I, r));
+    if (j % 5 === 4 || j === nW - 1) { onStep((j + 1) / nW, ndFilter(I, sols)); await tick(); }
+  }
+  return { front: ndFilter(I, sols), ms: performance.now() - t };
+}
+
+// ------------------------------------------------------------- quality measures (normalised to the reference front's box)
+function normPts(front, ref) {
+  const g0 = Math.min(...ref.map(p => p.gross)), g1 = Math.max(...ref.map(p => p.gross));
+  const c0 = Math.min(...ref.map(p => p.cost)), c1 = Math.max(...ref.map(p => p.cost));
+  return front.map(p => [(g1 - p.gross) / Math.max(g1 - g0, 1), (p.cost - c0) / Math.max(c1 - c0, 1)]);
+}
+function hv2d(pts, nadir = [1.05, 1.05]) {
+  const inBox = pts.filter(([x, y]) => x < nadir[0] && y < nadir[1]).sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+  const nd = []; let bestY = Infinity;
+  for (const [x, y] of inBox) if (y < bestY - 1e-12) { nd.push([x, y]); bestY = y; }
+  return nd.reduce((hv, [x, y], i) => hv + ((i + 1 < nd.length ? nd[i + 1][0] : nadir[0]) - x) * (nadir[1] - y), 0);
+}
+function frontMetrics(front, ref) {
+  if (!front.length) return { hr: 0, igd: Infinity, spacing: Infinity, card: 0 };
+  const P = normPts(front, ref), S = normPts(ref, ref);
+  const hr = hv2d(P) / Math.max(hv2d(S), 1e-12);
+  const igd = S.reduce((t, [x, y]) => t + Math.min(...P.map(([u, v]) => Math.hypot(x - u, y - v))), 0) / S.length;
+  let spacing = 0;
+  if (P.length >= 2) {
+    const d = P.map(([x, y], i) => Math.min(...P.map(([u, v], j) => i === j ? Infinity : Math.abs(x - u) + Math.abs(y - v))));
+    const m = d.reduce((t, x) => t + x, 0) / d.length;
+    spacing = Math.sqrt(d.reduce((t, x) => t + (m - x) ** 2, 0) / (d.length - 1));
+  }
+  return { hr, igd, spacing, card: front.length };
+}
+// post-Pareto K-means with silhouette choice of k (post_pareto_kmeans)
+function kmeansTiers(front) {
+  const n = front.length;
+  if (n < 4) return null;
+  const X = normPts(front, front), r = rng(613), dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  let best = null;
+  for (let k = 2; k <= 5 && k < n; k++) {
+    let bs = Infinity, bl = null, bc = null;
+    for (let t = 0; t < 15; t++) {
+      let ctr;
+      if (t === 0) ctr = Array.from({ length: k }, (_, j) => X[Math.floor(j * (n - 1) / (k - 1))].slice());
+      else { const idx = [...Array(n).keys()].sort(() => r() - 0.5).slice(0, k); ctr = idx.map(i => X[i].slice()); }
+      let lbl = [];
+      for (let it = 0; it < 50; it++) {
+        lbl = X.map(p => ctr.reduce((b, c, j) => dist(p, c) < dist(p, ctr[b]) ? j : b, 0));
+        const nc = ctr.map((c, j) => { const m = X.filter((_, i) => lbl[i] === j); return m.length ? [m.reduce((s, p) => s + p[0], 0) / m.length, m.reduce((s, p) => s + p[1], 0) / m.length] : c; });
+        const moved = nc.some((c, j) => Math.abs(c[0] - ctr[j][0]) > 1e-8 || Math.abs(c[1] - ctr[j][1]) > 1e-8);
+        ctr = nc; if (!moved) break;
+      }
+      const sse = X.reduce((s, p, i) => s + dist(p, ctr[lbl[i]]) ** 2, 0);
+      if (sse < bs) { bs = sse; bl = lbl; bc = ctr; }
+    }
+    const sil = X.reduce((s, p, i) => {
+      const same = X.filter((_, j) => bl[j] === bl[i] && j !== i);
+      if (!same.length) return s;
+      const a = same.reduce((t, q) => t + dist(p, q), 0) / same.length;
+      let b = Infinity;
+      for (let o = 0; o < k; o++) if (o !== bl[i]) { const m = X.filter((_, j) => bl[j] === o); if (m.length) b = Math.min(b, m.reduce((t, q) => t + dist(p, q), 0) / m.length); }
+      return s + (b - a) / Math.max(a, b, 1e-12);
+    }, 0) / n;
+    if (!best || sil > best.sil) {
+      const reps = [];
+      for (let j = 0; j < k; j++) {
+        const members = X.map((_, i) => i).filter(i => bl[i] === j);
+        if (members.length) reps.push({ index: members.reduce((b, i) => dist(X[i], bc[j]) < dist(X[b], bc[j]) ? i : b, members[0]), size: members.length });
+      }
+      best = { k, sil, labels: bl, reps: reps.sort((x, y) => front[x.index].cost - front[y.index].cost) };
+    }
+  }
+  return best;
+}
+
+// ------------------------------------------------------------- rendering helpers
 function setProgress(p) { $("prog").style.width = (p * 100).toFixed(0) + "%"; }
 function setStatus(html) { $("status").innerHTML = html; }
 function renderFacts() {
@@ -466,14 +951,15 @@ function renderFacts() {
     <div>Search space Π|K<sub>i</sub>|<b>≈ 10^${size.toFixed(1)}</b></div>
     <div>Model AUC<b>${DATA.model.classifier_auc}</b></div>`;
 }
+const kpiHTML = rows => rows.map(([l, v, s]) => `<div class="kpi"><span>${l}</span><b>${v}</b><em>${s}</em></div>`).join("");
 function renderKPIs(I, e) {
   const bal = I.acc.reduce((s, a) => s + a.balance, 0);
-  $("kpis").innerHTML = [
+  $("kpis").innerHTML = kpiHTML([
     ["Expected net recovery", thb(e.net), "after cost &amp; commission"],
     ["Expected gross recovery", thb(e.gross), `${(e.gross / bal * 100).toFixed(1)}% of outstanding`],
     ["Collection cost", thb(e.cost), `budget ${thb(I.cfg.budget)}`],
     ["Return on cost", (e.net / Math.max(e.cost, 1)).toFixed(1) + "×", "net ฿ per ฿ spent"],
-  ].map(([l, v, s]) => `<div class="kpi"><span>${l}</span><b>${v}</b><em>${s}</em></div>`).join("");
+  ]);
 }
 function renderCompare(I, results, exactObj) {
   $("cmp").innerHTML = `<tr><th>Method</th><th class="num">Objective (with π, w)</th><th class="num">Net recovery</th><th class="num">Cost</th><th class="num">Gap to exact</th><th class="num">Time</th><th>Feasible</th></tr>` +
@@ -481,15 +967,17 @@ function renderCompare(I, results, exactObj) {
       const e = evaluate(I, r.a), feas = violation(I, r.a) === 0;
       const gap = exactObj ? (1 - e.objective / exactObj) * 100 : null;
       return `<tr><td>${r.method}</td><td class="num">${thb(e.objective)}</td><td class="num">${thb(e.net)}</td><td class="num">${thb(e.cost)}</td>
-        <td class="num">${gap === null ? "—" : gap.toFixed(2) + "%"}</td><td class="num">${r.ms < 1000 ? r.ms.toFixed(0) + " ms" : (r.ms / 1000).toFixed(2) + " s"}</td>
+        <td class="num">${gap === null ? "—" : gap.toFixed(2) + "%"}</td><td class="num">${fmtMs(r.ms)}</td>
         <td class="${feas ? "ok" : "bad"}">${feas ? "yes" : "no"}</td></tr>`;
     }).join("");
 }
+function mixHTML(mix, n) {
+  return `<div class="mixbar">${mix.map((c, k) => c ? `<div title="${strategies[k].name}: ${c}" style="width:${c / n * 100}%;background:${sColor(k)}"></div>` : "").join("")}</div>` +
+    mix.map((c, k) => `<div class="mixrow"><span><span class="dot" style="background:${sColor(k)}"></span>${strategies[k].key}</span>
+      <div class="bar"><i style="width:${c / n * 100}%;background:${sColor(k)}"></i></div><span class="mono" style="text-align:right">${c}</span></div>`).join("");
+}
 function renderMix(e, n) {
-  $("mix").innerHTML = `<div class="mixbar">${e.mix.map((c, k) => c ? `<div title="${strategies[k].name}: ${c}" style="width:${c / n * 100}%;background:${sColor(k)}"></div>` : "").join("")}</div>` +
-    e.mix.map((c, k) => `<div class="mixrow"><span><span class="dot" style="background:${sColor(k)}"></span>${strategies[k].key}</span>
-      <div class="bar"><i style="width:${c / n * 100}%;background:${sColor(k)}"></i></div><span class="mono" style="text-align:right">${c}</span></div>`).join("") +
-    `<p class="note">Law firm engaged (y): <b>${e.y ? "yes" : "no"}</b> · legal cases ${e.legal}</p>`;
+  $("mix").innerHTML = mixHTML(e.mix, n) + `<p class="note">Law firm engaged (y): <b>${e.y ? "yes" : "no"}</b> · legal cases ${e.legal}</p>`;
 }
 function renderUtil(I, e, sp) {
   const c = I.cfg, rows = [
@@ -505,9 +993,9 @@ function renderUtil(I, e, sp) {
       <div class="row note"><span>shadow price (LP)</span><span class="mono">${d === undefined ? "—" : (key === "budget" ? d.toFixed(3) : thb(d)) + " " + unit}</span></div></div>`;
   }).join("") + (sp ? `<p class="note">LP-relaxation bound ${thb(sp.bound)}. A resource is worth buying when its shadow price exceeds the price of one more unit (midterm Problem 2 logic).</p>` : "");
 }
-function renderAssign(I, a) {
+function renderAssign(I, a, el = "assign") {
   const rows = I.acc.map((acc, i) => ({ acc, k: a[i], rec: I.R[i][a[i]], cost: I.C[i][a[i]], net: I.V[i][a[i]] }));
-  $("assign").innerHTML = `<tr><th>Account</th><th>Grade</th><th class="num">DPD</th><th>Phone</th><th class="num">Balance</th><th class="num">ρ<sub>i</sub></th><th>Strategy</th><th class="num">E[recovery]</th><th class="num">Cost</th><th class="num">Net</th></tr>` +
+  $(el).innerHTML = `<tr><th>Account</th><th>Grade</th><th class="num">DPD</th><th>Phone</th><th class="num">Balance</th><th class="num">ρ<sub>i</sub></th><th>Strategy</th><th class="num">E[recovery]</th><th class="num">Cost</th><th class="num">Net</th></tr>` +
     rows.map(r => `<tr><td class="mono">${r.acc.account_id}</td><td>${r.acc.sub_grade}</td><td class="num">${r.acc.dpd}</td><td>${r.acc.reachable ? "reachable" : "<span class='bad'>no</span>"}</td>
       <td class="num">${thb(r.acc.balance)}</td><td class="num">${(r.acc.rho * 100).toFixed(1)}%</td>
       <td><span class="chip" style="background:${sColor(r.k)}">${strategies[r.k].key}</span></td>
@@ -534,22 +1022,10 @@ function renderConv(gaR, saR, exactObj) {
       y: { min: Math.max(Math.min(...ys), top * 0.8), ticks: { callback: v => "฿" + fmtN.format(v / 1000) + "k" } } },
     plugins: { legend: { labels: { boxWidth: 12 } }, tooltip: { callbacks: { label: c => `${c.dataset.label}: ${thb(c.parsed.y)}` } } } } });
 }
-function renderPareto(pts, current) {
-  chartDefaults();
-  charts.par?.destroy();
-  charts.par = new Chart($("par"), { type: "line", data: { datasets: [
-    { label: "Pareto front (gross)", data: pts.map(p => ({ x: p.cost, y: p.gross })), borderColor: sColor(2), backgroundColor: sColor(2), stepped: false, pointRadius: 3 },
-    { label: "Net at that point", data: pts.map(p => ({ x: p.cost, y: p.net })), borderColor: sColor(4), backgroundColor: sColor(4), borderDash: [5, 3], pointRadius: 2 },
-    ...(current ? [{ label: "Current solution", data: [{ x: current.cost, y: current.gross }], type: "scatter", backgroundColor: css("--ink"), pointRadius: 6, pointStyle: "rectRot" }] : []),
-  ] }, options: { maintainAspectRatio: false, animation: false, parsing: false,
-    scales: { x: { type: "linear", title: { display: true, text: "f₂ cost (฿)" }, ticks: { callback: v => fmtN.format(v / 1000) + "k" } },
-      y: { title: { display: true, text: "฿" }, ticks: { callback: v => fmtN.format(v / 1000) + "k" } } },
-    plugins: { legend: { labels: { boxWidth: 12 } }, tooltip: { callbacks: { label: c => `${c.dataset.label}: ${thb(c.parsed.y)} @ cost ${thb(c.parsed.x)}` } } } } });
-}
 
-// ------------------------------------------------------------- actions
+// ------------------------------------------------------------- Phase I action
 async function run() {
-  $("run").disabled = $("pareto").disabled = true;
+  busy = true; $("run").disabled = $("run-mo").disabled = true;
   try {
     const I = buildInstance(), results = [];
     setProgress(0.02); setStatus("Solving exact MILP…"); await tick();
@@ -574,52 +1050,233 @@ async function run() {
     setProgress(1); setStatus(`<span class="ok">Done.</span> ${I.n} accounts · search space ≈ 10^${I.allowed.reduce((t, r) => t + Math.log10(r.filter(Boolean).length), 0).toFixed(1)}`);
   } catch (err) {
     console.error(err); setStatus(`<span class="bad">${err.message}</span>`);
-  } finally { $("run").disabled = $("pareto").disabled = false; }
+  } finally { busy = false; $("run").disabled = $("run-mo").disabled = false; }
 }
-async function pareto() {
-  if (!highs) { setStatus("<span class='bad'>Pareto front needs the exact solver.</span>"); return; }
-  $("run").disabled = $("pareto").disabled = true;
-  const saved = strategies.map(s => s.priority), savedAP = state.account_priority;
+
+// ------------------------------------------------------------- Phase II UI
+const METHODS = [
+  { id: "exact", name: "Exact ε-constraint", short: "Exact PF*", color: "--ink", note: "reference", exact: true, on: true },
+  { id: "wsm", name: "Weighted sum (MILP)", short: "Weighted sum", color: "--m-wsm", note: "ablation", exact: true, on: true, style: "rect" },
+  { id: "van", name: "NSGA-II plain", short: "NSGA-II plain", color: "--m-van", note: "no domain tricks", on: true, style: "triangle" },
+  { id: "n2", name: "NSGA-II", short: "NSGA-II", color: "--m-n2", note: "+ 3 tricks", on: true, style: "circle" },
+  { id: "n3", name: "NSGA-III", short: "NSGA-III", color: "--m-n3", note: "+ 3 tricks", on: true, style: "crossRot" },
+  { id: "mosa", name: "MOSA", short: "MOSA", color: "--m-mosa", note: "+ 3 tricks", on: true, style: "rectRot" },
+];
+$("methods").innerHTML = METHODS.map(m => `<label><input type="checkbox" id="m_${m.id}" ${m.on ? "checked" : ""}>
+  <span class="dot" style="background:var(${m.color})"></span>${m.name}<small>${m.note}</small></label>`).join("");
+
+// shades the cost range the weighted sum skips
+const blindSpot = { id: "blindSpot", beforeDatasetsDraw(chart, _, opt) {
+  if (!opt || opt.x1 === undefined) return;
+  const { ctx, chartArea: a, scales: { x } } = chart, l = Math.max(a.left, x.getPixelForValue(opt.x1)), r = Math.min(a.right, x.getPixelForValue(opt.x2));
+  if (r <= l) return;
+  ctx.save(); ctx.fillStyle = css("--blind"); ctx.fillRect(l, a.top, r - l, a.bottom - a.top);
+  ctx.fillStyle = css("--m-wsm"); ctx.font = "11px IBM Plex Sans, sans-serif"; ctx.textAlign = "center";
+  ctx.fillText("weighted-sum blind spot", (l + r) / 2, a.top + 14); ctx.restore();
+} };
+function frontDatasets(mo) {
+  const ds = [];
+  for (const m of METHODS) {
+    const f = mo.fronts[m.id];
+    if (!f || !f.length) continue;
+    const col = css(m.color), pts = f.map(p => ({ x: p.cost, y: p.gross }));
+    if (m.id === "exact") ds.push({ label: m.short, mid: m.id, data: pts, type: "line", borderColor: col, backgroundColor: col, borderWidth: 1.5, pointRadius: 2.5, order: 5 });
+    else ds.push({ label: m.short, mid: m.id, data: pts, type: "scatter", backgroundColor: col + (m.id === "wsm" ? "" : "cc"), borderColor: col, pointStyle: m.style, pointRadius: m.id === "wsm" ? 4 : 3.5, order: 2 });
+  }
+  if (mo.phase1) ds.push({ label: "Phase I plan", mid: "p1", data: [mo.phase1], type: "scatter", backgroundColor: css("--warn"), borderColor: css("--ink"), pointStyle: "star", pointRadius: 9, borderWidth: 1.5, order: 1 });
+  const sel = mo.sel && mo.sel.plans[mo.sel.i];
+  if (sel) ds.push({ label: "Selected plan", mid: "sel", data: [{ x: sel.cost, y: sel.gross }], type: "scatter", backgroundColor: "transparent", borderColor: css("--ink"), pointRadius: 10, borderWidth: 2, order: 0 });
+  return ds;
+}
+function drawFront(mo) {
+  chartDefaults();
+  const ds = frontDatasets(mo), bs = mo.blind ? { x1: mo.blind.lo, x2: mo.blind.hi } : {};
+  if (charts.front) { charts.front.data.datasets = ds; charts.front.options.plugins.blindSpot = bs; charts.front.update("none"); return; }
+  charts.front = new Chart($("mo-front"), { type: "scatter", data: { datasets: ds }, plugins: [blindSpot], options: {
+    maintainAspectRatio: false, animation: false, parsing: false,
+    scales: { x: { type: "linear", title: { display: true, text: "f₂ cost incl. law-firm retainer (฿)" }, ticks: { callback: v => kTHB(v) } },
+      y: { title: { display: true, text: "f₁ expected gross recovery (฿)" }, ticks: { callback: v => kTHB(v) } } },
+    plugins: { blindSpot: bs, legend: { labels: { boxWidth: 10, usePointStyle: true, filter: i => i.text !== "Selected plan" } },
+      tooltip: { callbacks: { label: c => `${c.dataset.label}: ${thb(c.parsed.y)} recovered for ${thb(c.parsed.x)}` } } },
+    onClick: (evt, els) => {
+      const hit = els.find(e => !["sel", "p1"].includes(charts.front.data.datasets[e.datasetIndex].mid));
+      if (!hit || !lastMO?.done) return;
+      const mid = charts.front.data.datasets[hit.datasetIndex].mid;
+      selectPlan(mid, hit.index);
+    } } });
+}
+function drawConv(mo) {
+  chartDefaults();
+  const ds = METHODS.filter(m => mo.hist[m.id]?.length).map(m => ({ label: m.short, data: mo.hist[m.id], borderColor: css(m.color), backgroundColor: css(m.color), pointRadius: 0, borderWidth: 2, tension: 0.2 }));
+  if (charts.moConv) { charts.moConv.data.datasets = ds; charts.moConv.update("none"); return; }
+  charts.moConv = new Chart($("mo-conv"), { type: "line", data: { datasets: ds }, options: {
+    maintainAspectRatio: false, animation: false, parsing: false,
+    scales: { x: { type: "linear", min: 0, max: 100, title: { display: true, text: "% of search run" } },
+      y: { suggestedMin: 0.8, suggestedMax: 1, ticks: { callback: v => pct(v, 0) } } },
+    plugins: { legend: { labels: { boxWidth: 12 } }, tooltip: { callbacks: { label: c => `${c.dataset.label}: HR ${pct(c.parsed.y, 2)}` } } } } });
+}
+function renderMoKPIs(mo) {
+  const ex = mo.fronts.exact, w = mo.fronts.wsm, ms = mo.ms;
+  const searches = ["van", "n2", "n3", "mosa"].filter(id => mo.metrics[id]);
+  const bestS = searches.reduce((b, id) => !b || mo.metrics[id].hr > mo.metrics[b].hr ? id : b, null);
+  const cards = [];
+  if (ex?.length) cards.push(["Exact optimal plans", ex.length, `${mo.solves} ε-solves in ${fmtMs(ms.exact)}`]);
+  if (w?.length && mo.blind) cards.push(["Weighted sum finds", `${w.length} plans`, `misses ${mo.blind.missed} of ${ex.length} exact plans`]);
+  if (bestS) cards.push(["Best search method", METHODS.find(m => m.id === bestS).short, `HR ${pct(mo.metrics[bestS].hr, 1)} in ${fmtMs(ms[bestS])}`]);
+  if (ex?.length) cards.push(["Cost range on the menu", `${kTHB(ex[0].cost)} – ${kTHB(ex.at(-1).cost)}`, `recovery ${kTHB(ex[0].gross)} – ${kTHB(ex.at(-1).gross)}`]);
+  $("mo-kpis").innerHTML = cards.length ? kpiHTML(cards) : kpiHTML([["Trade-off comparison", "—", "press Run trade-off comparison"]]);
+}
+function renderMoTable(mo) {
+  const rows = METHODS.filter(m => mo.fronts[m.id]);
+  const searches = rows.filter(m => !m.exact && mo.metrics[m.id]);
+  const best = searches.reduce((b, m) => !b || mo.metrics[m.id].hr > mo.metrics[b.id].hr ? m : b, null);
+  $("mo-table").innerHTML = `<tr><th>Method</th><th class="num">Plans</th><th class="num">HR</th><th class="num">IGD</th><th class="num">Spacing</th><th class="num">Time</th></tr>` +
+    rows.map(m => { const x = mo.metrics[m.id];
+      return `<tr class="${best && m.id === best.id ? "best" : ""}"><td><span class="dot" style="background:var(${m.color})"></span>${m.short}</td><td class="num">${mo.fronts[m.id].length}</td>
+      <td class="num">${x ? pct(x.hr, 2) : "—"}</td><td class="num">${x ? x.igd.toFixed(4) : "—"}</td><td class="num">${x ? x.spacing.toFixed(4) : "—"}</td><td class="num">${fmtMs(mo.ms[m.id] || 0)}</td></tr>`; }).join("");
+  $("mo-table-note").innerHTML = `${mo.refLabel}. HR: share of its area covered (100% = exact). IGD: average gap from each reference plan to the nearest found plan (lower is better). Spacing: how evenly plans are spread. One seed (${mo.seed}); the report averages 10.`;
+}
+function renderBlind(mo) {
+  $("mo-blind").innerHTML = mo.blind && mo.blind.missed > 0 ? `<div class="callout"><b>Weighted sum blind spot:</b> between ${thb(mo.blind.lo)} and ${thb(mo.blind.hi)} the weighted sum finds no plan, but the exact method finds <b>${mo.blind.missed}</b>. The ${thb(I0().cfg.legal_retainer)} law-firm retainer makes the curve jump here, and a weighted sum can only reach the convex hull.</div>` : "";
+}
+const I0 = () => lastMO.I;
+function planSummary(plans, i) {
+  const p = plans[i], prev = plans[i - 1];
+  const mix = Array(K).fill(0); p.a.forEach(k => mix[k]++);
+  const marg = prev ? (p.gross - prev.gross) / Math.max(p.cost - prev.cost, 1) : null;
+  return { p, mix, marg };
+}
+function selectPlan(mid, i) {
+  const mo = lastMO, plans = mo.fronts[mid];
+  if (!plans?.length) return;
+  mo.sel = { mid, plans, i: Math.max(0, Math.min(plans.length - 1, i)) };
+  $("picker").hidden = false;
+  const sl = $("plan-slider"); sl.max = plans.length - 1; sl.value = mo.sel.i;
+  const { p, mix, marg } = planSummary(plans, mo.sel.i), I = mo.I;
+  const tier = mid === mo.tierSource && mo.tiers ? mo.tiers.labels[mo.sel.i] : null;
+  document.querySelectorAll(".tier").forEach(t => t.classList.toggle("sel", tier !== null && +t.dataset.c === tier));
+  $("plan").innerHTML = `<p class="note">Plan ${mo.sel.i + 1} of ${plans.length} on the <b>${METHODS.find(m => m.id === mid).short}</b> front.</p>
+    <div class="plan-kpis">
+      <div><span>Cost f₂</span><b>${thb(p.cost)}</b></div>
+      <div><span>Gross recovery f₁</span><b>${thb(p.gross)}</b></div>
+      <div><span>Net recovery</span><b>${thb(p.net)}</b></div>
+      <div><span>Return on cost</span><b>${(p.net / Math.max(p.cost, 1)).toFixed(1)}×</b></div>
+      <div><span>Extra ฿1 here buys</span><b>${marg === null ? "—" : "฿" + marg.toFixed(2)}</b></div>
+      <div><span>Law firm</span><b>${p.legal ? `yes · ${p.legal} cases` : "no"}</b></div>
+    </div>${mixHTML(mix, I.n)}`;
+  renderAssign(I, p.a, "mo-assign");
+  drawFront(mo);
+}
+$("plan-slider").oninput = e => lastMO?.sel && selectPlan(lastMO.sel.mid, +e.target.value);
+function renderTiers(mo) {
+  const src = mo.tierSource, plans = mo.fronts[src], t = mo.tiers;
+  if (!t) { $("tiers").innerHTML = ""; return; }
+  $("tiers").innerHTML = t.reps.map((rep, j) => {
+    const p = plans[rep.index], mix = Array(K).fill(0); p.a.forEach(k => mix[k]++);
+    const top = mix.map((c, k) => [c, k]).filter(x => x[0]).sort((x, y) => y[0] - x[0]).filter((x, j) => j < 3 || x[1] === LEGAL).map(([c, k]) => `${strategies[k].key} ${c}`).join(" · ");
+    return `<button class="tier" data-c="${t.labels[rep.index]}" data-i="${rep.index}"><span>Tier ${j + 1} · ${rep.size} plans</span><b>${kTHB(p.gross)}</b>
+      <em>for ${thb(p.cost)}</em><em>${top}</em></button>`;
+  }).join("") + `<p class="note" style="grid-column:1/-1;margin:0">K-means groups the ${plans.length} ${src === "exact" ? "exact" : "best"} plans into ${t.k} tiers (silhouette ${t.sil.toFixed(2)}). Click a tier, a point on the chart, or drag the slider.</p>`;
+  document.querySelectorAll(".tier").forEach(b => b.onclick = () => selectPlan(src, +b.dataset.i));
+}
+function renderReport() {
+  const P = DATA.phase2;
+  if (!P) { $("mo-report").innerHTML = ""; return; }
+  const names = ["NSGA-II (Vanilla)", "NSGA-II", "NSGA-III", "MOSA"], label = { "NSGA-II (Vanilla)": "NSGA-II plain" };
+  const ms = x => `${(x.mean * 100).toFixed(2)}% <span class="note">± ${(x.std * 100).toFixed(2)}</span>`;
+  $("mo-report").innerHTML = `<tr><th>N</th><th class="num">Exact plans</th><th>Method</th><th class="num">HR mean ± sd</th><th class="num">IGD mean</th><th class="num">Time mean</th></tr>` +
+    P.cohorts.flatMap(c => names.filter(n => c.summary[n]).map((n, j) => {
+      const s = c.summary[n];
+      return `<tr><td>${j ? "" : c.N}</td><td class="num">${j ? "" : `${c.exact_points} · ${c.exact_time_s.toFixed(1)} s`}</td><td>${label[n] || n}</td>
+        <td class="num">${ms(s.hr)}</td><td class="num">${s.gd_slide.mean.toFixed(4)}</td><td class="num">${s.time_s.mean.toFixed(2)} s</td></tr>`;
+    })).join("");
+  const w = P.wilcoxon;
+  $("mo-report-note").innerHTML = `Mean over 10 seeds from <span class="mono">data/phase2_benchmark.json</span>. Wilcoxon signed-rank: NSGA-II vs NSGA-III HR p = ${w.n2_n3_hr.toFixed(3)} (no clear winner), IGD p = ${w.n2_n3_gd.toFixed(4)}; NSGA vs MOSA p = ${w.n2_mosa_hr.toExponential(1)}.`;
+}
+
+// ------------------------------------------------------------- Phase II action
+async function runMO() {
+  busy = true; $("run").disabled = $("run-mo").disabled = true;
+  const on = id => $("m_" + id).checked;
+  const seed = +$("mo_seed").value || 0, pop = Math.max(10, +$("mo_pop").value || 80), gens = Math.max(1, +$("mo_gens").value || 120);
+  const iters = Math.max(100, +$("mo_iters").value || 32000), grid = $("mo_grid").value, nW = Math.max(5, Math.min(101, +$("mo_wsm").value || 51));
+  const I = buildInstance(true);
+  const mo = lastMO = { I, fronts: {}, hist: {}, metrics: {}, ms: {}, seed, refLabel: "", done: false };
+  if (last) { const p = evaluate(last.I, last.a); if (last.I.n === I.n) mo.phase1 = { x: p.cost, y: p.gross }; }
+  charts.front?.destroy(); charts.front = null; charts.moConv?.destroy(); charts.moConv = null;
+  $("tiers").innerHTML = `<div class="empty">Running…</div>`; $("plan").innerHTML = ""; $("picker").hidden = true; $("mo-blind").innerHTML = "";
   try {
-    strategies.forEach(s => s.priority = 1); state.account_priority = "none";
-    const I = buildInstance();
-    strategies.forEach((s, k) => s.priority = saved[k]); state.account_priority = savedAP;
-    const top = Math.max(I.cfg.budget * 2.5, 50000), pts = [];
-    for (let j = 0; j <= 20; j++) {
-      const eps = top * (0.03 + 0.97 * j / 20);
-      const r = highs.solve(lpModel(I, { objective: "R", budget: eps }), { time_limit: 10 });
-      if (!/Optimal|Time limit/i.test(r.Status)) continue;
-      const a = Array(I.n).fill(SMS);
-      for (const [nm, col] of Object.entries(r.Columns)) { const m = /^x(\d+)_(\d)$/.exec(nm); if (m && col.Primal > 0.5) a[+m[1]] = +m[2]; }
-      const e = evaluate(I, a, false); pts.push({ cost: e.cost, gross: e.gross, net: e.net });
-      setProgress(j / 20); setStatus(`Pareto point ${j + 1} / 21…`); await tick();
+    const jobs = METHODS.filter(m => on(m.id) && (!m.exact || highs));
+    if (!jobs.length) throw new Error("Pick at least one method.");
+    if (on("wsm") && !on("exact") && highs) throw new Error("The weighted sum needs the exact front for its weights: tick Exact ε-constraint too.");
+    let ref = null;
+    const share = 1 / jobs.length;
+    for (const [jn, m] of jobs.entries()) {
+      const label = `${m.name}…`, base = jn * share;
+      const live = (frac, front) => {
+        mo.fronts[m.id] = front; setProgress(base + share * frac);
+        setStatus(`${label} ${pct(frac, 0)}`);
+        if (ref && front.length && !m.exact) (mo.hist[m.id] ||= []).push({ x: frac * 100, y: frontMetrics(front, ref).hr });
+        drawFront(mo); drawConv(mo);
+      };
+      setStatus(label); await tick();
+      let res;
+      if (m.id === "exact") res = await exactFront(I, grid, live);
+      else if (m.id === "wsm") res = await wsmFront(I, ref, nW, live);
+      else if (m.id === "mosa") res = await mosa(I, { iters, seed, onStep: live });
+      else res = await moea(I, { variant: m.id === "n3" ? "III" : "II", specialized: m.id !== "van", pop, gens, seed, onStep: live });
+      mo.fronts[m.id] = res.front; mo.ms[m.id] = res.ms;
+      if (m.id === "exact") { ref = res.front; mo.solves = res.solves; }
     }
-    const uniq = pts.filter((p, i) => !pts.slice(0, i).some(q => Math.abs(q.cost - p.cost) < 1 && Math.abs(q.gross - p.gross) < 1)).sort((a, b) => a.cost - b.cost);
-    lastPareto = uniq; renderPareto(uniq, last?.e);
-    setStatus(`<span class="ok">Pareto front:</span> ${uniq.length} non-dominated points.`);
-  } catch (err) { console.error(err); setStatus(`<span class="bad">${err.message}</span>`); }
-  finally { strategies.forEach((s, k) => s.priority = saved[k]); state.account_priority = savedAP; $("run").disabled = $("pareto").disabled = false; }
+    if (!ref) { // no exact solver: compare against the best combined front
+      ref = ndFilter(I, Object.values(mo.fronts).flat().map(p => p.a));
+      mo.refLabel = "Reference = best plans found by any method (exact solver unavailable)";
+    } else mo.refLabel = `Reference = exact front (${ref.length} plans)`;
+    for (const id of Object.keys(mo.fronts)) if (id !== "exact") mo.metrics[id] = frontMetrics(mo.fronts[id], ref);
+    if (mo.fronts.exact) mo.metrics.exact = frontMetrics(mo.fronts.exact, ref);
+    if (mo.fronts.wsm?.length && mo.fronts.exact?.length) {
+      const noLegal = mo.fronts.wsm.filter(p => !p.legal).map(p => p.cost), withLegal = mo.fronts.wsm.filter(p => p.legal).map(p => p.cost);
+      const lo = noLegal.length ? Math.max(...noLegal) : 0, hi = withLegal.length ? Math.min(...withLegal) : 0;
+      if (hi > lo) mo.blind = { lo, hi, missed: mo.fronts.exact.filter(p => p.cost > lo && p.cost < hi).length };
+    }
+    mo.tierSource = mo.fronts.exact?.length ? "exact" : (["n2", "n3", "mosa", "van"].filter(id => mo.fronts[id]?.length).sort((x, y) => mo.metrics[y].hr - mo.metrics[x].hr)[0]);
+    mo.tiers = mo.tierSource ? kmeansTiers(mo.fronts[mo.tierSource]) : null;
+    mo.done = true;
+    renderMoKPIs(mo); renderMoTable(mo); renderBlind(mo); renderTiers(mo); drawConv(mo);
+    if (mo.tiers) selectPlan(mo.tierSource, mo.tiers.reps[Math.min(1, mo.tiers.reps.length - 1)].index); else drawFront(mo);
+    document.body.dataset.moDone = "1";
+    setProgress(1);
+    setStatus(`<span class="ok">Done.</span> ${I.n} accounts · ${Object.keys(mo.fronts).length} methods compared.`);
+  } catch (err) {
+    console.error(err); setStatus(`<span class="bad">${err.message}</span>`);
+  } finally { busy = false; $("run").disabled = $("run-mo").disabled = false; }
 }
+
 $("run").onclick = run;
-$("pareto").onclick = pareto;
+$("run-mo").onclick = runMO;
 $("reset").onclick = () => { resetState(); renderFacts(); };
 $("theme").onclick = () => {
   const root = document.documentElement, dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
   root.dataset.theme = dark ? "light" : "dark";
   renderInputs();
   if (last) { renderMix(last.e, last.I.n); renderAssign(last.I, last.a); renderConv(last.g, last.s, last.exactObj); }
-  if (lastPareto) renderPareto(lastPareto, last?.e);
+  if (lastMO?.done) {
+    charts.front?.destroy(); charts.front = null; charts.moConv?.destroy(); charts.moConv = null;
+    drawConv(lastMO); renderTiers(lastMO);
+    if (lastMO.sel) selectPlan(lastMO.sel.mid, lastMO.sel.i); else drawFront(lastMO);
+  }
 };
 
-resetState(); renderFacts();
+const startHash = location.hash;
+resetState(); renderFacts(); renderMoKPIs({ fronts: {}, metrics: {}, ms: {} }); renderReport();
+if (/^#mo/.test(startHash)) setMode("mo");
 (async () => {
   try {
     highs = await Module({ locateFile: f => f, instantiateWasm: (info, done) => { const bytes = Uint8Array.from(atob(window.HIGHS_WASM_B64), c => c.charCodeAt(0)); WebAssembly.instantiate(bytes, info).then(r => done(r.instance, r.module)); return {}; } });
-    setStatus("Exact solver (HiGHS) ready. Press <b>Run optimization</b>.");
-  } catch (e) {
-    console.error(e); setStatus("<span class='bad'>Could not load HiGHS (offline?). GA, SA and Greedy still work.</span>");
-  }
-  if (location.hash === "#auto") { await run(); await pareto(); document.body.dataset.done = "1"; }
+  } catch (e) { console.error(e); }
+  setStatus(highs ? readyText() : "<span class='bad'>Could not load HiGHS (offline?). The heuristics still work; Phase II compares them with each other.</span>");
+  if (startHash === "#auto") { await run(); document.body.dataset.done = "1"; }
+  if (startHash === "#mo-auto") { await runMO(); document.body.dataset.done = "1"; }
 })();
 </script>
 </body>

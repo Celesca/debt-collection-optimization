@@ -493,22 +493,43 @@ LPs.
 
 ## 12. Interactive simulator
 
-**File:** `frontend/index.html`, a single self-contained page; open it in any modern browser.
+**Files:** `frontend/index.html` (loads Chart.js and HiGHS from CDNs) and `frontend/simulator_offline.html`
+(same page with both libraries inlined, for demos without internet). Open either one in any modern browser.
+The page has two tabs that share the portfolio, constraint and strategy controls on the left.
 
-* **Data:** the 300-account pool is embedded; choose N from 5 to 300.
-* **Controls:** budget, call hours, field slots, hard-collection cap, retainer, minimum legal cases, legal
-  threshold, must-act DPD, FX rate and account-priority mode.
-* **Strategy editor:** lift, cost and commission for each strategy, an on/off switch, and a **priority slider
-  π<sub>k</sub>**. Presets: *Neutral*, *Customer-friendly* (favours SMS and calls, discourages legal) and
-  *Aggressive recovery*.
+* **Data:** the 300-account pool is embedded; choose N from 5 to 300. *Scale limits to N* applies the
+  report's scaling for N = 100 and 300 (budget, H, V and M multiplied by N / 30).
+* **Strategy editor:** lift, cost and commission for each strategy and an on/off switch.
+
+**Phase I · Single-objective** (one budget, one best plan)
+
+* **Priority sliders π<sub>k</sub>** and account priority w<sub>i</sub>, with the presets *Neutral*,
+  *Customer-friendly* and *Aggressive recovery*.
 * **Run optimization:** runs the exact MILP (HiGHS compiled to WebAssembly, `highs@1.15.3`), Greedy, GA and SA.
   It shows THB KPIs, the method comparison with gap to the optimum, the strategy mix, resource utilisation with
   LP shadow prices, the convergence chart and the full assignment table.
-* **Pareto front:** an ε-constraint sweep with 21 HiGHS solves.
-* **Light/dark theme toggle.**
 * **Verified:** on the default N = 30 instance the browser solver returns ฿1,099,661.34, identical to Python.
-* **Offline:** HiGHS and Chart.js load from CDNs. Without internet the heuristics still run, but the exact
-  solver and charts do not.
+
+**Phase II · Multi-objective** (maximise gross recovery f<sub>1</sub>, minimise cost f<sub>2</sub>; a JavaScript
+port of `src/mo_optimizer.py`)
+
+* **Methods:** exact ε-constraint front (the report grid of about 65 budget levels, or a quick grid of about 30),
+  the weighted-sum MILP ablation, plain NSGA-II, NSGA-II and NSGA-III with the three domain operators
+  (stratified start, resource repair, law-firm toggle) and MOSA. Settings: seed, population, generations,
+  MOSA iterations and the number of weights.
+* **Live view:** the trade-off chart and the hypervolume-ratio chart update while each search runs. The cost range
+  the weighted sum skips is shaded, with the number of exact plans it misses.
+* **Scoreboard:** number of plans, HR, IGD, spacing and time for each method, measured against the exact front
+  (or against the best combined front when HiGHS is not available).
+* **Plan menu:** K-means tiers of the exact front (k chosen by silhouette). Click a tier, click any point on the
+  chart or drag the slider to see that plan's cost, recovery, return, marginal value of the next baht, strategy
+  mix and account assignment.
+* **Report results:** the 10-seed Python means from `data/phase2_benchmark.json` for N = 30, 100 and 300.
+* **Verified (N = 30, seed 0):** 50 exact plans; the weighted sum misses 21 of them between ฿18,575 and
+  ฿180,527; the K-means tiers match the report (silhouette 0.66).
+
+Both tabs have a light/dark theme toggle. Deep links: `#mo` opens the Phase II tab, `#auto` and `#mo-auto` run a
+tab on load.
 
 ---
 
@@ -520,7 +541,7 @@ uv venv .venv && uv pip install --python .venv/bin/python pandas numpy scikit-le
 .venv/bin/python src/02_model_and_dataset.py  # train the model, build the THB pool -> data/accounts_*.csv
 .venv/bin/python src/03_run_experiments.py    # all solvers, sensitivity, Pareto, figures -> data/, docs/
 .venv/bin/python src/03b_phase1_benchmark.py # Phase I scaling (N=30,100,300), unseen B, ablation -> data/, docs/
-.venv/bin/python src/04_build_frontend.py     # embed data -> frontend/index.html
+.venv/bin/python src/04_build_frontend.py     # embed data -> frontend/index.html, simulator_offline.html
 .venv/bin/python src/05_build_pdf.py          # this report -> docs/DOCUMENTATION.pdf
 ```
 
@@ -534,7 +555,7 @@ uv venv .venv && uv pip install --python .venv/bin/python pandas numpy scikit-le
 | `data/phase1_benchmark.json`, `data/phase1_*.csv` | Phase I scaling logs, seed table, statistical summaries |
 | `docs/PHASE1_MEMO.md` | concise Phase I engineering memo |
 | `docs/fig_*.png` | figures |
-| `frontend/template.html` → `frontend/index.html` | simulator source and built page |
+| `frontend/template.html` → `frontend/index.html`, `frontend/simulator_offline.html` | simulator source and built pages (online / offline) |
 
 The random seed is 613 throughout.
 
