@@ -4,6 +4,7 @@
   --s0: #a9a9a9; --s1: #8cc0de; --s2: #2a6f97; --s3: #e8a964; --s4: #c46a24; --s5: #6e2a0e;
   --track: #ecebe5; --hl: #fbf3e4;
   --m-wsm: #c0392b; --m-n2: #2a6f97; --m-n3: #2f8f6a; --m-mosa: #d17d3a; --m-van: #9a9a9a; --blind: rgba(192, 57, 43, 0.08);
+  --t1: #257de0; --t2: #f47230; --t3: #00b894; --t4: #f2a600; --t5: #ee7fac;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -13,6 +14,7 @@
     --s0: #6c7378; --s1: #7fb6d6; --s2: #4a93c0; --s3: #e8a964; --s4: #d17d3a; --s5: #a5502b;
     --track: #2a2f34; --hl: #2b2a22;
     --m-wsm: #e07a7a; --m-n2: #6fb3d9; --m-n3: #6cc28f; --m-mosa: #e8a964; --m-van: #7d868c; --blind: rgba(224, 122, 122, 0.10);
+    --t1: #338ced; --t2: #e76624; --t3: #00a888; --t4: #d28e05; --t5: #e24d8b;
     color-scheme: dark;
   }
 }
@@ -22,6 +24,7 @@
   --s0: #6c7378; --s1: #7fb6d6; --s2: #4a93c0; --s3: #e8a964; --s4: #d17d3a; --s5: #a5502b;
   --track: #2a2f34; --hl: #2b2a22;
   --m-wsm: #e07a7a; --m-n2: #6fb3d9; --m-n3: #6cc28f; --m-mosa: #e8a964; --m-van: #7d868c; --blind: rgba(224, 122, 122, 0.10);
+  --t1: #338ced; --t2: #e76624; --t3: #00a888; --t4: #d28e05; --t5: #e24d8b;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -209,6 +212,12 @@ button.link { border: 0; background: none; color: var(--accent); padding: 0; fon
 .tier span { font-size: 12px; color: var(--muted); }
 .tier b { display: block; font-family: var(--font-mono), monospace; font-size: 17px; font-weight: 500; margin: 2px 0; }
 .tier em { display: block; font-style: normal; font-size: 11.5px; color: var(--muted); }
+.tier .dot { margin-right: 6px; }
+.sil { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 10px; align-items: center; font-size: 12.5px; max-width: 520px; }
+.sil .bar { height: 10px; background: var(--track); border-radius: 5px; overflow: hidden; }
+.sil .bar i { display: block; height: 100%; background: var(--muted); border-radius: 5px; }
+.sil .best .bar i { background: var(--accent); }
+.sil .best { font-weight: 600; }
 .picker { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; margin: 14px 0 6px; font-size: 12.5px; }
 .plan-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 10px 0; }
 .plan-kpis div { border-left: 3px solid var(--line); padding: 2px 10px; }

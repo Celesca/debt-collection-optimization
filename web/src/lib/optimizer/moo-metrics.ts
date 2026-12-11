@@ -56,7 +56,8 @@ function seeded(seed: number) {
   };
 }
 
-export interface Tiers { k: number; silhouette: number; labels: number[]; reps: { index: number; size: number }[] }
+/** scores: silhouette for every k tried (k = 2..5), so the UI can show why k was chosen. */
+export interface Tiers { k: number; silhouette: number; labels: number[]; reps: { index: number; size: number }[]; scores: { k: number; silhouette: number }[] }
 
 /** Post-Pareto K-means (k = 2..5 chosen by silhouette); representatives sorted by cost. */
 export function kmeansTiers(front: FrontPoint[]): Tiers | null {
@@ -64,6 +65,7 @@ export function kmeansTiers(front: FrontPoint[]): Tiers | null {
   if (n < 4) return null;
   const X = normPts(front, front), r = seeded(613), dist = (p: number[], q: number[]) => Math.hypot(p[0] - q[0], p[1] - q[1]);
   let best: Tiers | null = null;
+  const scores: Tiers["scores"] = [];
   for (let k = 2; k <= 5 && k < n; k++) {
     let bs = Infinity, bl: number[] = [], bc: number[][] = [];
     for (let t = 0; t < 15; t++) {
@@ -99,13 +101,14 @@ export function kmeansTiers(front: FrontPoint[]): Tiers | null {
       }
       return s + (b - a) / Math.max(a, b, 1e-12);
     }, 0) / n;
+    scores.push({ k, silhouette: sil });
     if (!best || sil > best.silhouette) {
       const reps: Tiers["reps"] = [];
       for (let j = 0; j < k; j++) {
         const members = X.map((_, i) => i).filter((i) => bl[i] === j);
         if (members.length) reps.push({ index: members.reduce((b, i) => (dist(X[i], bc[j]) < dist(X[b], bc[j]) ? i : b), members[0]), size: members.length });
       }
-      best = { k, silhouette: sil, labels: bl, reps: reps.sort((x, y) => front[x.index].cost - front[y.index].cost) };
+      best = { k, silhouette: sil, labels: bl, reps: reps.sort((x, y) => front[x.index].cost - front[y.index].cost), scores };
     }
   }
   return best;

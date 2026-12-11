@@ -86,6 +86,8 @@ describe("Phase II multi-objective (mo_optimizer.py port)", () => {
     const tiers = kmeansTiers(exact.front)!;
     expect(tiers.k).toBe(4);
     expect(tiers.silhouette).toBeCloseTo(0.662, 2);
+    expect(tiers.scores.map((x) => x.k)).toEqual([2, 3, 4, 5]);           // silhouette shown for every k tried
+    expect(Math.max(...tiers.scores.map((x) => x.silhouette))).toBe(tiers.silhouette);
     expect(exact.front[tiers.reps[1].index].cost).toBeCloseTo(9350, 0);
   });
 
