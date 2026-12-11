@@ -262,16 +262,6 @@ export function Phase2Tab() {
           </ul>
         </div>
       </div>
-
-      <div className="card prose">
-        <h2>Say it in 30 seconds</h2>
-        <p className="callout" style={{ fontSize: 14 }}>“We stopped fixing the budget and asked for the whole trade-off between recovery and cost.
-          The law firm is an all-or-nothing package (฿40k fee, at least 3 cases), so the trade-off curve has a dent. The classic
-          weighted sum can’t see inside a dent; it skipped {W.skipped} of {W.total} optimal plans, exactly the ones with a few court cases. The
-          ε-constraint method fixes that by capping the budget step by step, and gives us the exact answer key. Then we built NSGA-II
-          with three tricks (spread-out start, repair, and a move that switches the whole law firm on or off), and it recovers
-          {" "}{pct(n2Hr * 100, 1)} of the exact front, against {pct(plainHr * 100, 1)} without the tricks.”</p>
-      </div>
     </div>
   );
 }
